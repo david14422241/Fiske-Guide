@@ -1,0 +1,16 @@
+{
+ "name": "Smart fishing guide",
+ "short_name": "Fiskeguide",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b5563",
+ "theme_color": "#0b5563",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

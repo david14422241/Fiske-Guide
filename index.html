@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Smart fishing guide</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fiskeguide"><meta name="theme-color" content="#0b5563">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071f27);--ink:light-dark(#0c2a33,#e9f3f2);--soft:light-dark(#48636b,#a3bcc0);--line:light-dark(#cfdcdb,#24454e);--sea:light-dark(#0b5563,#0a4450);--fill:light-dark(#eaf3ef,#0e2f39);--hot:#ff5a2c;--hotink:light-dark(#b93509,#ff9270);--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Barlow Semi Condensed",system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h2{font-size:27px;margin-bottom:12px}h3{font-size:21px}p{margin:0}
+button,input{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+.in{max-width:720px;margin:auto;padding:0 max(18px,env(safe-area-inset-left))}
+section{padding:26px 0}.soft{color:var(--soft)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:0 0 18px;padding:0}
+.seg legend{font-weight:600;padding:0;margin-bottom:7px}
+.seg button{min-height:44px;padding:0 15px;border:1.5px solid var(--line);border-radius:10px;background:none;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:var(--on)}
+.btn{min-height:46px;padding:0 18px;border:0;border-radius:10px;background:var(--hot);color:#2a0b00;font-weight:600}
+.btn.alt{background:none;border:1.5px solid var(--line);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--sea);color:var(--on);padding-top:env(safe-area-inset-top)}
+.top .in{display:flex;align-items:center;justify-content:space-between;min-height:58px}
+.top b{font:700 20px "Barlow Semi Condensed",system-ui}
+.lang{display:flex;gap:4px}.lang button{min-width:48px;min-height:44px;border:0;border-radius:10px;background:none;color:#fff;font-weight:600;opacity:.75}
+.lang button[aria-pressed=true]{opacity:1;background:#ffffff2b}
+</style>
+<header class="top"><div class="in"><b id="ttl">Smart fishing guide</b><div class="lang" role="group" aria-label="Language"><button id="l0">EN</button><button id="l1">SV</button></div></div></header>
+<noscript><p style="padding:24px;font-size:19px">This preview cannot run the app. Open it from its web address.</p></noscript>
+<main id="guide">
+<style>
+.hero{background:linear-gradient(var(--sea),#052e3a);color:#fff;padding:4px 0 24px}
+.hero svg{display:block;width:100%;max-width:470px;margin:auto}
+.hero h1{font-size:50px}.hero .sub{font-size:19px;margin-top:4px}
+.hero .rule{margin-top:12px;padding:10px 14px;border-radius:10px;background:#ffffff1f}
+.stop{background:var(--hot)!important;color:#2a0b00;font-weight:600}
+.pick{display:grid;gap:0}.pick button{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;min-height:58px;padding:6px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:start}
+.pick button[aria-pressed=true] b{color:var(--hotink)}.pick svg{width:70px;display:block}
+.pick b,.pick small{display:block;line-height:1.25}.pick small{color:var(--soft);font-size:15px}
+.pick .n{font-weight:600;font-variant-numeric:tabular-nums}
+.temp{margin-bottom:18px}.temp div{display:flex;justify-content:space-between;font-weight:600}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hot)}
+.how{background:var(--fill)}.how dl{margin:0 0 18px}.how dt{font-weight:600;color:var(--hotink)}.how dd{margin:0 0 13px}
+.tips{margin:0;padding-left:20px}.tips li{margin-bottom:9px}
+</style>
+<div class="hero"><div class="in" id="hero"></div></div>
+<style>
+.now{background:var(--fill)}.now h2{margin-bottom:6px}
+.warn{border-radius:10px;padding:11px 14px;margin:0 0 10px;font-weight:500;background:var(--bg);border:1.5px solid var(--line)}
+.warn.mid{background:#ffd9a0;color:#3a2200;border-color:#ffd9a0}.warn.bad{background:#c2280c;color:#fff;border-color:#c2280c}
+.data{margin:14px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 20px}
+.data div{border-top:1px solid var(--line);padding:9px 0}.data dt{color:var(--soft);font-size:15px}.data dd{margin:0;font-weight:600;font-size:19px;line-height:1.3}.data small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.stat{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.stat .btn{flex:none}
+.loc p{margin-top:9px}.hand{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:4px 0 26px}.hand summary{min-height:52px;display:flex;align-items:center;font-weight:600;cursor:pointer;list-style:none;justify-content:space-between}.hand summary::-webkit-details-marker{display:none}.hand summary::after{content:"+";font-size:26px;color:var(--hotink)}.hand[open] summary::after{content:"–"}
+a{color:var(--hotink)}
+</style>
+<section class="now"><div class="in"><h2 id="hNow"></h2><div id="area"></div><div class="stat"><p class="soft" id="stat" role="status"></p><button class="btn alt" id="ref"></button></div><div id="warn"></div><dl class="data" id="data"></dl><div class="loc" id="loc"></div></div></section>
+<section><div class="in"><div id="wseg"></div><details class="hand" id="hand"><summary id="hCond"></summary><div id="cond"></div><div class="temp"><div><label for="temp" id="tLab"></label><span id="tVal"></span></div><input type="range" id="temp" min="-15" max="32" step="1"><p class="soft" id="tEst"></p></div></details><h2 id="hBest"></h2><div class="pick" id="pick"></div></div></section>
+<section class="how"><div class="in" id="how"></div></section>
+<section><div class="in"><h2 id="hTips"></h2><ul class="tips" id="tips"></ul></div></section>
+</main>
+<main id="log" hidden>
+<style>
+.f{display:grid;gap:14px}.f label{font-weight:600;display:grid;gap:5px}.f input:not([type=checkbox]):not([type=file]),.f select,.f textarea{width:100%;min-height:48px;padding:0 12px;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;-webkit-appearance:none;appearance:none}
+.f textarea{padding:10px 12px;min-height:84px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.f .ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:24px;height:24px;accent-color:var(--hot)}
+.pics{display:flex;flex-wrap:wrap;gap:10px}.pics div{position:relative}.pics img{width:92px;height:92px;object-fit:cover;border-radius:10px;display:block}.pics button{position:absolute;top:-4px;right:-4px;width:44px;height:44px;border:0;background:none;padding:0 0 10px 10px}.pics button span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700}
+.file{position:relative;display:inline-flex!important;align-items:center;min-height:46px;padding:0 18px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;justify-self:start}.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}.file:focus-within{outline:3px solid var(--hot)}
+.c{border-top:1px solid var(--line);padding:18px 0}.c h3{font-size:25px}.c .ph{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px 0;border-radius:12px}.c .ph img{height:240px;max-width:100%;flex:none;object-fit:cover;border-radius:12px;scroll-snap-align:start;cursor:zoom-in}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.no{color:var(--hotink);font-weight:600}
+#zoom{border:0;padding:0;background:#000;width:100vw;height:100dvh;max-width:none;max-height:none}#zoom img{width:100%;height:100%;object-fit:contain}#zoom button{position:fixed;top:calc(10px + env(safe-area-inset-top));right:14px;background:#fff;color:#000}
+</style>
+<section><div class="in"><h2 id="hLog"></h2><p class="soft" id="pLog" style="margin-bottom:16px"></p><button class="btn" id="add"></button>
+<form class="f" id="form" hidden autocomplete="off">
+<div><b id="x-photo"></b><div class="pics" id="pics" style="margin:8px 0"></div><label class="file"><span id="x-addp"></span><input type="file" id="i-photo" accept="image/*" multiple></label></div>
+<label><span id="x-sp"></span><select id="i-sp"></select></label>
+<label id="oth" hidden><span id="x-oth"></span><input id="i-oth" maxlength="60"></label>
+<div class="two"><label><span id="x-len"></span><input id="i-len" type="text" inputmode="decimal" maxlength="6"></label><label><span id="x-kg"></span><input id="i-kg" type="text" inputmode="decimal" maxlength="6"></label></div><p class="no" id="small" role="status" hidden></p>
+<label><span id="x-at"></span><input id="i-at" type="datetime-local" required></label>
+<label><span id="x-pl"></span><input id="i-pl" maxlength="80"></label>
+<label><span id="x-bait"></span><input id="i-bait" maxlength="80"></label>
+<label><span id="x-note"></span><textarea id="i-note" maxlength="1000"></textarea></label>
+<label class="ck"><input type="checkbox" id="i-rel"><span id="x-rel"></span></label>
+<p class="soft" id="x-cond"></p>
+<div class="row" style="margin:0"><button class="btn" type="submit" id="save"></button><button class="btn alt" type="button" id="cancel"></button></div></form>
+<div id="cl" style="margin-top:24px"></div>
+<div id="bk" style="border-top:1px solid var(--line);padding-top:18px"><h3 id="hBk"></h3><p class="soft" id="pBk" style="margin:6px 0 12px"></p><div class="row"><button class="btn alt" id="exp"></button><label class="file"><span id="x-imp"></span><input type="file" id="imp" accept=".json,application/json"></label></div></div></div></section>
+<dialog id="zoom"><img alt="" id="zi"><button class="btn" id="zx"></button></dialog>
+</main>
+<main id="fish" hidden>
+<style>
+.find{width:100%;height:48px;font-size:17px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);margin:14px 0 4px;-webkit-appearance:none}
+.fish{border-bottom:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:104px 1fr;gap:4px 14px}
+.fish svg{width:104px}.fish h3{font-size:25px}.fish p{line-height:1.4}.fish .r{grid-column:1/-1}
+.grp{margin:26px 0 0}
+</style>
+<section><div class="in"><h2 id="hFish"></h2><p class="soft" id="pFish"></p><input class="find" id="qf" type="search" autocomplete="off" autocorrect="off"><div id="fl"></div><p class="soft" style="margin-top:20px" id="src"></p></div></section>
+</main>
+<main id="knots" hidden>
+<style>
+.k{border-bottom:1px solid var(--line)}.k summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;min-height:64px;cursor:pointer}
+.k summary::-webkit-details-marker{display:none}.k summary p{color:var(--soft);line-height:1.35;margin-top:3px}
+.k summary::after{content:"+";font-size:28px;line-height:1;color:var(--hotink)}.k[open] summary::after{content:"–"}
+.k ol{margin:0;padding:0;list-style:none}.k li{margin-bottom:16px}.k li svg{display:block;width:100%;max-width:440px;background:var(--fill);border-radius:12px;margin-bottom:7px}
+.k .rig{display:block;width:100%;max-width:340px;background:var(--fill);border-radius:12px;margin:0 0 14px}
+.k text{font:500 14px Barlow,system-ui;fill:var(--ink)}.act{display:flex;gap:10px;padding-bottom:20px}
+</style>
+<section><div class="in"><h2 id="hKn"></h2><p class="soft" style="margin-bottom:16px" id="pKn"></p><div class="seg" id="kcat"></div><div id="kl"></div></div></section>
+</main>
+<style>
+nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:grid;grid-template-columns:repeat(4,1fr);max-width:720px;margin:auto}
+nav button{min-height:60px;border:0;border-top:4px solid transparent;background:none;font-weight:600;color:var(--soft)}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--hot)}
+#say{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600}
+</style>
+<nav aria-label="Main"><div><button id="n-guide"></button><button id="n-log"></button><button id="n-fish"></button><button id="n-knots"></button></div></nav>
+<div id="say" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// every text pair is [English, Swedish]
+const T={ttl:['Smart fishing guide','Smart fiskeguide'],guide:['Guide','Guide'],fish:['Fish names','Fisknamn'],nf:['Fish','Fiskar'],log:['Catch log','Fångstlogg'],nl:['Log','Logg'],knots:['Knots and rigs','Knutar och riggar'],nk:['Knots','Knutar'],
+cond:['Set conditions by hand','Ställ in förhållanden själv'],best:['Best suited fish','Bäst lämpade arter'],tips:['What the weather changes','Så påverkar vädret'],
+match:['match','matchning'],air:['Air temperature','Lufttemperatur'],wat:['Water temperature','Vattentemperatur'],est:['Estimated water temperature: ','Uppskattad vattentemperatur: '],meas:['Using your measured value.','Använder ditt uppmätta värde.'],
+bait:['Bait and lures','Beten'],depth:['Where and how deep','Plats och djup'],how:['How to fish','Så fiskar du'],catch:['How to catch ','Så fångar du '],
+rig:['Show the rig','Visa riggen'],save:['Save','Spara'],saved:['Saved','Sparad'],copy:['Copy steps','Kopiera steg'],copied:['Steps copied','Stegen kopierades'],nocopy:['Copying was blocked','Kopieringen blockerades'],
+find:['Search a name in any language','Sök namn på valfritt språk'],pf:['The large name is the Norwegian one.','Det stora namnet är det norska.'],none:['No fish with that name.','Ingen fisk med det namnet.'],
+pk:['Wet every knot before you pull it tight.','Fukta alltid knuten innan du drar åt.'],noname:['No settled Norwegian name. ','Inget etablerat norskt namn. '],
+inNo:['Found in Norway','Finns i Norge'],outNo:['North American fish from the book','Nordamerikanska arter från boken'],prot:['protected','fredad']};
+const WATER={fjord:['Fjord','Fjord'],ocean:['Open sea','Öppet hav'],lake:['Lake','Sjö'],pond:['Pond','Damm'],river:['River','Älv'],stream:['Stream','Bäck']};
+const F={water:[['Water','Vatten'],WATER],
+place:[['Place','Plats'],{s:['Norway, south of 62°N','Norge, söder om 62°N'],n:['Norway, north of 62°N','Norge, norr om 62°N'],o:['Outside Norway','Utanför Norge']}],
+season:[['Season','Årstid'],{winter:['Winter','Vinter'],spring:['Spring','Vår'],summer:['Summer','Sommar'],autumn:['Autumn','Höst']}],
+sky:[['Weather','Väder'],{sun:['Sunny','Sol'],cloud:['Cloudy','Moln'],rain:['Rain','Regn'],wind:['Windy','Blåsigt'],night:['Dark','Mörkt']}],
+baro:[['Air pressure','Lufttryck'],{steady:['Steady','Stabilt'],fall:['Falling','Fallande'],rise:['Rising fast','Snabbt stigande']}],
+mode:[['Temperature I know','Temperatur jag vet'],{air:['Air','Luft'],water:['Water, measured','Vatten, uppmätt']}]};
+const TIP={sun:['Sun pushes fish deeper or into shade. Fish drop-offs, weed edges and shadows, or go early and late.','Sol driver fisken djupare eller in i skugga. Fiska branter, vasskanter och skuggor, eller gå ut tidigt och sent.'],
+cloud:['Cloud lets fish roam shallower. Cover more water and try higher in the water first.','Moln gör att fisken rör sig grundare. Sök av mer vatten och börja högre upp.'],
+rain:['Light rain helps: it dims the light, adds oxygen and washes food in. Leave the water if you hear thunder.','Lätt regn hjälper: mindre ljus, mer syre och mat som spolas ut. Lämna vattnet om det åskar.'],
+wind:['Wind gathers food on the shore it blows towards. Fish that side from land if it is safe, and wear a life jacket.','Vinden samlar mat vid stranden den blåser mot. Fiska där från land om det är säkert, och bär flytväst.'],
+night:['In the dark, stay near the shore and near lights on the water. Wear a head torch and a life jacket.','Håll dig nära land och nära ljus på vattnet när det är mörkt. Bär pannlampa och flytväst.'],
+flow:['The water is moving. Current carries food, so fish the calm side of points, sounds and reefs.','Vattnet rör sig. Strömmen för med sig mat, så fiska på läsidan av uddar, sund och grund.'],
+slack:['There is little current. Move towards points and sounds, or wait for the tide to turn.','Det är lite ström. Sök dig mot uddar och sund, eller vänta tills tidvattnet vänder.'],
+liver:['Do not eat the liver of fish you catch near the coast. It can hold high levels of pollutants (Mattilsynet).','Ät inte lever från fisk du fångar nära kusten. Den kan ha höga halter av miljögifter (Mattilsynet).'],
+steady:['Steady pressure for a couple of days usually means normal feeding.','Stabilt tryck i ett par dagar ger oftast normal aktivitet.'],
+fall:['Falling pressure often makes fish feed harder, especially just before a front.','Fallande tryck får ofta fisken att äta mer, särskilt strax före en front.'],
+rise:['After a sudden rise fish are often sluggish. Go slower, smaller and closer to cover.','Efter en snabb ökning är fisken ofta trög. Fiska långsammare, mindre och närmare skydd.'],
+cold:['Cold water slows fish down. Retrieve slowly and pause longer.','Kallt vatten gör fisken långsam. Veva sakta och gör längre pauser.'],
+live:['Live fish as bait is banned in Norway. Where the book uses live minnows, use a dead bait or a lure.','Levande fisk som bete är förbjudet i Norge. Där boken använder levande småfisk, ta dött bete eller drag.'],
+card:['Fresh water usually needs a local fishing permit (fiskekort). Check the local rules first.','I sötvatten krävs oftast fiskekort. Kolla lokala regler först.']};
+const nolim=['No minimum size for your own use.','Inget minimimått för eget bruk.'],loc=['Local permit and local size rules apply.','Lokalt fiskekort och lokala mått gäller.'];
+const lingr=['No size limit in the main official list. Check before you keep one.','Inget mått i den officiella huvudlistan. Kontrollera innan du behåller fisken.'];
+const S0=['fjord','ocean'];
+// c: back, belly, fin | h: half height | d: dorsal fins | a: anal fins [from,to,height] | t: tail
+const SP={
+cod:{n:['Cod','Torsk','Torsk'],la:'Gadus morhua',env:S0,o:7,lo:1,hi:16,rig:'fjordrig',c:['#74805a','#eef0e2','#59633f'],h:27,d:[[62,92,17],[97,130,15],[135,162,11]],a:[[98,128,12],[134,160,10]],t:'sq',barb:1,p:'dots',
+ r:{s:['Minimum 40 cm.','Minst 40 cm.'],n:['Minimum 55 cm within 4 nautical miles of the coast baseline, 44 cm outside.','Minst 55 cm inom 4 sjömil från grundlinjen, 44 cm utanför.']},
+ b:['Pilk or metal jig, soft shad on a jighead, mussel or shrimp.','Pirk, gummijigg på jiggskalle, mussla eller räka.'],w:['Near the bottom by drop-offs, reefs and kelp, often 10–60 m.','Nära botten vid branter, grund och tång, ofta 10–60 m.'],m:['Let the lure touch bottom, lift it about a metre, then let it fall. Most bites come on the drop.','Låt draget nå botten, lyft ungefär en meter och låt det falla. De flesta huggen kommer på fallet.']},
+pollack:{n:['Pollack','Lyrtorsk (bleka)','Lyr'],la:'Pollachius pollachius',env:S0,o:12,lo:4,hi:19,rig:'fjordrig',c:['#6e5a34','#e5d5ac','#51421f'],h:24,d:[[66,90,14],[95,128,14],[133,162,10]],a:[[78,126,11],[133,160,9]],t:'sq',r:{s:nolim,n:nolim},
+ b:['Slim soft lure, sandeel imitation or wobbler.','Smal gummijigg, tobisimitation eller wobbler.'],w:['Kelp edges, wrecks and steep rock, 5–40 m.','Tångkanter, vrak och branta berg, 5–40 m.'],m:['Lower to just above the kelp and wind up slowly and evenly. Keep the first run away from the rock.','Släpp ner till strax ovanför tången och veva sakta uppåt. Håll första rusningen borta från berget.']},
+saithe:{n:['Saithe','Gråsej','Sei'],la:'Pollachius virens',env:S0,o:10,lo:2,hi:18,rig:'fjordrig',c:['#24383f','#dfe9ea','#1a292f'],h:22,d:[[66,90,13],[95,128,13],[133,162,10]],a:[[80,126,10],[133,160,9]],t:'fork',p:'line',r:{s:nolim,n:nolim},
+ b:['Small metal jig, spoon or a string of flies.','Liten metalljigg, skeddrag eller häckla.'],w:['Schools in current by points and sounds, surface to 80 m.','Stim i ström vid uddar och sund, från ytan till 80 m.'],m:['Count the lure down and note the depth of the first bite, then stay there. Retrieve quickly.','Räkna ner draget, notera djupet vid första hugget och håll dig där. Veva snabbt.']},
+mackerel:{n:['Mackerel','Makrill','Makrell'],la:'Scomber scombrus',env:S0,o:15,lo:9,hi:22,rig:'fjordrig',c:['#1f6d8c','#f3f7f5','#174b61'],h:17,d:[[70,92,12],[128,142,8]],a:[[128,142,8]],t:'moon',p:'waves',r:{s:nolim,n:nolim},
+ b:['Small silver spoon, metal jig or a string of flies.','Litet silverfärgat skeddrag, metalljigg eller häckla.'],w:['Upper 10 m in summer. Look for birds and rippling water.','Översta 10 m på sommaren. Leta efter fåglar och krusningar.'],m:['Cast past the school and retrieve fast. Kill, bleed and chill the fish at once.','Kasta bortom stimmet och veva snabbt. Avliva, avbloda och kyl fisken direkt.']},
+haddock:{n:['Haddock','Kolja','Hyse'],la:'Melanogrammus aeglefinus',env:S0,o:8,lo:2,hi:15,rig:'bottom',c:['#69757d','#f5f6f4','#444f56'],h:24,d:[[60,84,24],[95,128,12],[133,162,10]],a:[[98,128,11],[134,160,9]],t:'fork',barb:1,p:'thumb',
+ r:{s:['Minimum 32 cm.','Minst 32 cm.'],n:['Minimum 40 cm.','Minst 40 cm.']},
+ b:['Mussel, shrimp, lugworm or a strip of mackerel on a small hook.','Mussla, räka, sandmask eller makrillstrimla på liten krok.'],w:['Soft or sandy bottom, often 30–100 m.','Mjuk botten eller sand, ofta 30–100 m.'],m:['Rest the bait on the bottom and strike gently. The mouth is soft.','Låt betet ligga på botten och kroka mjukt. Munnen är mjuk.']},
+ling:{n:['Ling','Långa','Lange'],la:'Molva molva',env:S0,o:8,lo:3,hi:14,rig:'bottom',c:['#7a5338','#ecdfcf','#553723'],h:15,d:[[58,74,10],[79,170,10]],a:[[95,170,9]],t:'rd',barb:1,p:'dots',r:{s:lingr,n:lingr},
+ b:['Large strip of mackerel or saithe on a strong hook.','Stor bit makrill eller sej på kraftig krok.'],w:['Deep slopes and rocky bottom, usually below 60 m.','Djupa branter och stenbotten, oftast under 60 m.'],m:['Hold the bait just off the bottom. Fish from deep water rarely survive release, so stop when you have enough.','Håll betet strax ovanför botten. Fisk från djupt vatten överlever sällan återutsättning, så sluta när du har nog.']},
+halibut:{n:['Halibut','Hälleflundra','Kveite'],la:'Hippoglossus hippoglossus',env:S0,o:7,lo:1,hi:14,rig:'fjordrig',c:['#4c5a50','#76867a','#39453d'],h:31,d:[[48,176,13]],a:[[60,176,13]],t:'moon',flat:1,p:'dots',ban:1,
+ r:{s:['Protected all year south of 62°N. Do not target it, and release any you catch.','Fredad hela året söder om 62°N. Rikta inte fisket mot den och släpp tillbaka fångad fisk.'],n:['Keep only fish from 84 to 200 cm. Check seasonal rules.','Behåll bara fisk mellan 84 och 200 cm. Kolla säsongsregler.']},
+ b:['Large soft shad or a whole dead saithe.','Stor gummijigg eller hel död sej.'],w:['Sand flats and slopes with current, 10–60 m.','Sandbotten och sluttningar med ström, 10–60 m.'],m:['Drift slowly and work the lure within a few metres of the bottom. Never lift a big fish into a small boat.','Driv sakta och håll betet några meter från botten. Lyft aldrig in en stor fisk i liten båt.']},
+seatrout:{n:['Sea trout','Havsöring','Sjøørret'],la:'Salmo trutta',env:S0,o:12,lo:4,hi:18,rig:'clinch',c:['#6f8790','#f7f9f7','#566a72'],h:23,d:[[88,116,17]],a:[[132,150,12]],t:'sq',adi:1,p:'dark',
+ r:{s:['Minimum 35 cm in the sea. No fishing within 100 m of salmon and sea trout rivers. Check county closed periods.','Minst 35 cm i havet. Inget fiske inom 100 m från lax- och havsöringsälvar. Kolla länets fredningstider.'],n:['Minimum 35 cm, or 30 cm from Nordland north. No fishing within 100 m of salmon and sea trout rivers.','Minst 35 cm, eller 30 cm från Nordland och norrut. Inget fiske inom 100 m från lax- och havsöringsälvar.']},
+ b:['Slim spoon, coastal wobbler or shrimp fly behind a float.','Smalt skeddrag, kustwobbler eller räkfluga bakom kastflöte.'],w:['Shallow bays with mussels, seaweed and current, 0–4 m.','Grunda vikar med musslor, tång och ström, 0–4 m.'],m:['Cast along the shore before you wade. Vary the speed and add short pauses.','Kasta längs stranden innan du vadar. Variera farten och gör korta stopp.']},
+trout:{n:['Brown trout','Öring','Ørret'],la:'Salmo trutta',env:['stream','river','lake'],o:13,lo:4,hi:20,rig:'clinch',c:['#7b6a2e','#f3e5b5','#6a5520'],h:23,d:[[88,116,17]],a:[[132,150,12]],t:'sq',adi:1,p:'red',r:{s:loc,n:loc},
+ b:['Small spinner, spoon or floating wobbler, or a worm on a small hook.','Liten spinnare, skeddrag eller flytande wobbler, eller mask på liten krok.'],w:['Calm pockets beside fast water, behind rocks and at the head of pools.','Lugna fickor intill strömmen, bakom stenar och i början av höljor.'],m:['Stay low and quiet, cast beyond the fish and let the current carry the lure in.','Håll dig låg och tyst, kasta bortom fisken och låt strömmen föra in draget.']},
+perch:{n:['Perch','Abborre','Abbor'],la:'Perca fluviatilis',env:['pond','lake','river'],o:18,lo:4,hi:26,rig:'slipbobber',c:['#5f7d2a','#f7efb4','#d1401f'],h:29,d:[[58,100,20],[105,135,14]],a:[[118,138,12]],t:'fork',p:'bars',r:{s:loc,n:loc},w0:1,
+ b:['Worm under a float, small jig or spinner.','Mask under flöte, liten jigg eller spinnare.'],w:['Schools by weeds, docks and drop-offs. Deeper in cold months.','Stim vid vass, bryggor och branter. Djupare när det är kallt.'],m:['Move until you find the school, then keep the same depth and spot.','Flytta tills du hittar stimmet och håll sedan samma djup och plats.']},
+pike:{n:['Pike','Gädda','Gjedde'],la:'Esox lucius',env:['lake','pond','river'],o:15,lo:3,hi:24,rig:'palomar',c:['#4c6a27','#eef0c0','#a5702a'],h:18,d:[[142,170,17]],a:[[145,170,13]],t:'fork',snout:1,p:'light',r:{s:loc,n:loc},w0:1,
+ b:['Large bright spoon, spinnerbait or wide-wobbling lure.','Stort färgstarkt skeddrag, spinnerbait eller brett gående wobbler.'],w:['Weedy bays and flats, about 1–3 m.','Vassrika vikar och grundområden, cirka 1–3 m.'],m:['Always use a wire leader, since the teeth cut line. Retrieve steadily, then jerk if nothing follows.','Använd alltid ståltafs, tänderna kapar linan. Veva jämnt och rycka till om inget följer efter.']},
+walleye:{n:['Walleye','Glasögongös','Walleye'],un:['Closest relative in Norway: gjørs (zander).','Närmaste släkting i Norge: gjørs (gös).'],la:'Sander vitreus',env:['lake','river'],o:18,lo:5,hi:25,rig:'slipbobber',us:1,c:['#8a7426','#f5efd2','#6a571a'],h:21,d:[[62,98,18],[104,136,14]],a:[[116,136,11]],t:'fork',p:'dark',
+ b:['Jig, shallow wobbler or worm.','Jigg, grundgående wobbler eller mask.'],w:['Reefs and drop-offs on hard bottom. Shallower in low light.','Grund och branter med hård botten. Grundare i svagt ljus.'],m:['Fish dusk, night or cloudy days, just off the bottom.','Fiska i skymning, natt eller vid moln, strax ovanför botten.']},
+bass:{n:['Largemouth bass','Öringabborre','Lakseabbor'],la:'Micropterus salmoides',env:['lake','pond','river'],o:24,lo:13,hi:31,rig:'texas',us:1,c:['#3f6b3a','#eef3d8','#2f5230'],h:29,d:[[64,96,14],[99,132,18]],a:[[112,134,13]],t:'fork',p:'band',
+ b:['Surface popper, spinnerbait or Texas-rigged worm.','Ytpopper, spinnerbait eller Texasriggad mask.'],w:['Weeds, logs, docks and points.','Vass, stockar, bryggor och uddar.'],m:['Start on top at dawn. If nothing happens in 15 minutes, go down with a spinnerbait, then a slow worm.','Börja i ytan i gryningen. Händer inget på 15 minuter, byt till spinnerbait och sedan långsam mask.']},
+sunfish:{n:['Sunfish (pumpkinseed)','Solabborre','Rødgjellet solabbor'],la:'Lepomis gibbosus',env:['pond','lake','stream'],o:24,lo:12,hi:31,rig:'fixed',us:1,c:['#2d7f86','#f6a13d','#c9671d'],h:37,d:[[62,132,16]],a:[[108,136,13]],t:'fork',p:'red',
+ b:['Small worm or cricket on a #6–#8 hook.','Liten mask eller syrsa på krok nr 6–8.'],w:['Around brush, weeds and docks, about 0.5–3 m.','Vid grenar, vass och bryggor, cirka 0,5–3 m.'],m:['Hang the bait halfway down, close to cover. Move after a few quiet minutes.','Häng betet halvvägs ner, nära skydd. Flytta efter några lugna minuter.']},
+crappie:{n:['Crappie','Crappie','Crappie'],un:['It belongs to the same family as lakseabbor.','Den tillhör samma familj som lakseabbor.'],la:'Pomoxis',env:['lake','pond'],o:21,lo:11,hi:28,rig:'slipbobber',us:1,c:['#66767b','#f2f4ee','#465358'],h:35,d:[[80,130,20]],a:[[92,134,17]],t:'fork',p:'dark',
+ b:['Small plastic jig or minnow imitation.','Liten plastjigg eller småfiskimitation.'],w:['Brush and reeds in spring, deeper ledges later.','Grenar och vass på våren, djupare kanter senare.'],m:['Lower the jig, wait 30 seconds, then move to the next spot.','Sänk jiggen, vänta 30 sekunder och flytta till nästa ställe.']},
+catfish:{n:['Channel catfish','Prickig dvärgmal','Kanalmalle'],la:'Ictalurus punctatus',env:['river','lake','pond'],o:25,lo:14,hi:33,rig:'bottom',us:1,c:['#55646e','#eceee8','#39454d'],h:23,d:[[72,88,20]],a:[[112,152,13]],t:'fork',adi:1,whisk:1,p:'dark',
+ b:['Worms, chicken liver or cut bait. Load the hook well.','Mask, kycklinglever eller fiskbit. Beta kroken rejält.'],w:['Deep, quiet holes. Heads of pools at dusk and night.','Djupa, lugna hål. Början av höljor i skymning och natt.'],m:['Leave the bait on the bottom at least 20 minutes and wait until the line moves off steadily.','Låt betet ligga på botten minst 20 minuter och vänta tills linan går iväg stadigt.']}};
+const east=['Mostly eastern and inland Norway, uncommon in the west.','Mest i östra Norge och inlandet, ovanlig i väst.'];
+
+/* fish drawing */
+let uid=0;
+function fishSvg(k){const p=SP[k],[bk,be,fi]=p.c,h=p.h,id='f'+uid++,x0=p.snout?10:18,B=(s,t)=>{const u=1-t,q=p.snout?h*.45:h*1.15;return[u**3*x0+3*u*u*t*46+3*u*t*t*112+t**3*186,60+s*(3*u*u*t*q+3*u*t*t*h*1.35+t**3*5)]};
+const yAt=(s,x)=>{let b=60;for(let t=0;t<=1;t+=.01){const q=B(s,t);if(q[0]>=x){b=q[1];break}}return b};
+const fin=(s,[a,b,g])=>`<path d="M${a} ${yAt(s,a)-s*3}Q${a+(b-a)*.25} ${yAt(s,a)+s*g*1.25} ${a+(b-a)*.45} ${yAt(s,(a+b)/2)+s*g} L${b+4} ${yAt(s,b)+s*g*.35} L${b} ${yAt(s,b)-s*3}Z" fill="${fi}"/>`;
+const body=`M${x0} 60C46 ${60-(p.snout?h*.45:h*1.15)} 112 ${60-h*1.35} 186 55V65C112 ${60+h*1.35} 46 ${60+(p.snout?h*.45:h*1.15)} ${x0} 60Z`;
+const tail={sq:'M182 55L214 38Q210 60 214 82L182 65Z',fork:'M182 55L218 34Q203 60 218 86L182 65Z',moon:'M183 56L222 28Q200 60 222 92L183 64Z',rd:'M182 54Q210 42 212 60Q210 78 182 66Z'}[p.t];
+let pt='';const rnd=i=>{const v=Math.sin(i*12.9898)*43758.5453;return v-Math.floor(v)};
+if(p.p=='bars')for(let x=66;x<180;x+=21)pt+=`<path d="M${x} 20L${x+9} 20L${x+4} 74Z" fill="#2b3f12" opacity=".75"/>`;
+if(p.p=='waves')for(let x=52;x<184;x+=9)pt+=`<path d="M${x} 36q7 5 1 10t2 11" fill="none" stroke="#0b2d3b" stroke-width="3"/>`;
+if(/dots|dark|red|light/.test(p.p))for(let i=0;i<46;i++){const x=52+rnd(i+1)*128,y=60-h+rnd(i+77)*h*(p.flat?2:1.35);pt+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${p.p=='light'?2.6:p.p=='dots'?2.1:1.8}" fill="${p.p=='light'?'#e2e59a':p.p=='red'&&i%3==0?'#d23b1c':'#26301f'}" opacity="${p.p=='dots'?.4:.75}"/>`}
+if(p.p=='thumb')pt+='<ellipse cx="72" cy="56" rx="7" ry="9" fill="#1c2327"/>';
+if(p.p=='band')pt+='<path d="M40 60H188" stroke="#1d331b" stroke-width="8" stroke-dasharray="13 3"/>';
+const lat=p.p=='band'?'':`<path d="M54 ${60-h*.42}Q110 ${60-h*.5} 184 60" fill="none" stroke="${p.p=='thumb'?'#1c2327':be}" stroke-width="1.8" opacity=".85"/>`;
+const ex=p.snout?42:36;
+return `<svg viewBox="0 8 226 106" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".12" stop-color="${bk}"/><stop offset=".55" stop-color="${bk}" stop-opacity="1"/><stop offset=".86" stop-color="${be}"/></linearGradient><clipPath id="${id}c"><path d="${body}"/></clipPath></defs>
+<path d="${tail}" fill="${fi}"/>${p.d.map(f=>fin(-1,f)).join('')}${p.a.map(f=>fin(1,f)).join('')}${p.adi?`<path d="M158 ${yAt(-1,158)+2}q8-10 13-5l-5 8z" fill="${fi}"/>`:''}${p.flat?'':`<path d="M${p.snout?96:70} ${yAt(1,80)-4}q3 14 15 13l-3-14z" fill="${fi}"/>`}
+<path d="${body}" fill="url(#${id})"/><g clip-path="url(#${id}c)">${pt}</g>${lat}
+<path d="M${ex+18} ${60-h*.55}q9 ${h*.6} -1 ${h*1.15}" fill="none" stroke="#101c1e" stroke-width="1.6" opacity=".5"/><path d="M${ex+24} 64q17-3 22 6q-13 8-22-2z" fill="${fi}" opacity=".9"/>
+<path d="M${x0} 61q9 5 ${p.snout?22:13} 4" fill="none" stroke="#101c1e" stroke-width="1.8"/>${p.barb?`<path d="M${x0+9} 67q-1 7 3 10" fill="none" stroke="${bk}" stroke-width="2.4"/>`:''}${p.whisk?`<path d="M22 62q-10 10-6 22M26 66q-3 12 5 20M22 57q-12-6-16-2" fill="none" stroke="${bk}" stroke-width="2.4"/>`:''}
+<circle cx="${ex}" cy="${p.snout?55:60-h*.27}" r="4.6" fill="#f4e7a5"/><circle cx="${ex}" cy="${p.snout?55:60-h*.27}" r="2.6" fill="#0a1214"/>${p.flat?'<circle cx="46" cy="41" r="4.6" fill="#f4e7a5"/><circle cx="46" cy="41" r="2.6" fill="#0a1214"/>':''}</svg>`}
+
+/* rope drawing: strands of points; crossings get a visible gap under the strand on top */
+function spline(P){const o=[],g=i=>P[Math.max(0,Math.min(P.length-1,i))];for(let i=0;i<P.length-1;i++){const[a,b,c,d]=[g(i-1),g(i),g(i+1),g(i+2)];for(let s=0;s<10;s++){const t=s/10,f=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t**3);o.push([f(0),f(1)])}}o.push(P[P.length-1]);return o}
+function rope(st,ov={}){const L=st.map(s=>spline(s.p)),pa=a=>'M'+a.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L'),
+ink=(s,a,cs)=>{const w=s.w||4,c=s.t?'var(--hot)':'var(--ink)',m=`fill="none" stroke-linejoin="round"`,d=pa(a);return(cs?`<path d="${d}" ${m} stroke="var(--fill)" stroke-width="${(s.dbl?11:w)+6}"/>`:'')+(s.dbl?`<path d="${d}" ${m} stroke="${c}" stroke-width="11"/><path d="${d}" ${m} stroke="var(--fill)" stroke-width="4.5"/>`:`<path d="${d}" ${m} stroke="${c}" stroke-width="${w}" ${cs?'':'stroke-linecap="round"'}/>`)};
+let out=L.map((a,i)=>ink(st[i],a)).join(''),top=[];
+for(let j=0;j<L.length;j++)for(let i=0;i<=j;i++){const X=[];for(let b=0;b<L[j].length-1;b++)for(let a=0;a<(i==j?b-4:L[i].length-1);a++){const[p,q]=[L[i][a],L[i][a+1]],[r,s]=[L[j][b],L[j][b+1]],d=(q[0]-p[0])*(s[1]-r[1])-(q[1]-p[1])*(s[0]-r[0]);if(!d)continue;const u=((r[0]-p[0])*(s[1]-r[1])-(r[1]-p[1])*(s[0]-r[0]))/d,v=((r[0]-p[0])*(q[1]-p[1])-(r[1]-p[1])*(q[0]-p[0]))/d;if(u>=0&&u<1&&v>=0&&v<1)X.push([a,b])}
+const pat=ov[i+'-'+j]||'ou';X.forEach(([a,b],n)=>{const up=pat[n%pat.length]=='o',l=up?L[j]:L[i],c=up?b:a,R=(up?st[j]:st[i]).dbl?10:8;let e=c,f=c+1,far=z=>Math.hypot(l[z][0]-l[c][0],l[z][1]-l[c][1])<R;while(e>0&&far(e))e--;while(f<l.length-1&&far(f))f++;top.push(ink(up?st[j]:st[i],l.slice(e,f+1),1))})}
+return out+top.join('')}
+const coil=(a,b,n,y,r=10,up=1)=>Array.from({length:n*2+1},(_,i)=>[a+(b-a)*i/(n*2),y+(i%2?-r:r)*up]);
+const EYE='<path d="M31 50H20a13 13 0 0 0 0 26h9" fill="none" stroke="var(--soft)" stroke-width="4.5" stroke-linecap="round"/><circle cx="40" cy="50" r="9" fill="none" stroke="var(--soft)" stroke-width="4.5"/>';
+const box=(s,h=100)=>`<svg viewBox="0 0 320 ${h}" aria-hidden="true">${s}</svg>`;
+const main={p:[[320,50],[200,50],[100,50],[42,50]]};
+const leg=[[42,52],[54,68],[78,68]];
+const c5=coil(94,214,5,50,11);
+const back=[[232,30],[215,14],[150,9],[88,13],[68,30]];
+const OH=(y,m)=>[[320,62],[215,62],[150,64],[96,52],[92,28],[140,12],[196,28],[206,62],[186,84],[158,64],[130,42],[92,42],[40,42]].map(([a,b])=>[a,y+m*b]);
+const OH2=[[320,62],[240,62],[150,64],[92,54],[88,28],[150,10],[222,26],[230,62],[214,80],[196,62],[180,46],[164,64],[148,82],[132,62],[116,42],[88,40],[46,42]];
+const bight={p:[[46,38],[24,22],[6,42],[24,62],[46,46]]};
+const HK=(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="var(--soft)" stroke-width="4.5"/><path d="M${x} ${y+9}v22a11 11 0 0 1-22 0v-6" fill="none" stroke="var(--soft)" stroke-width="4.5" stroke-linecap="round"/>`;
+const DRAW={
+clinch:()=>[box(EYE+rope([main,{t:1,p:[...leg,...c5,[238,28],[262,18]]}])),
+ box(EYE+rope([main,{t:1,p:[...leg,...c5,...back,[65,50],[62,68],[60,92]]}],{'1-1':'u'})),
+ box(EYE+rope([main,{t:1,p:[...leg,...c5,...back,[63,50],[60,76],[78,94],[96,80],[106,50],[112,20],[118,3]]}],{'0-1':'ououououououououououu'.slice(0,11)+'u','1-1':'uuuo'})),
+ box(EYE+rope([main,{t:1,p:[[48,56],...coil(58,98,3,50,10,-1),[108,34],[120,24]]}],{'0-1':'o'}))],
+trilene:()=>[box(EYE+rope([main,{t:1,p:[[42,50],[34,68],[50,78],[66,64],[60,40],[44,38],[38,52],[50,72],[90,84],[150,84]]}])),
+ box(EYE+rope([main,{t:1,p:[[42,50],[34,68],[50,78],[66,64],[60,40],[44,38],[38,52],[50,72],[80,72],...coil(96,214,5,50,11),[238,28],[262,18]]}])),
+ box(EYE+rope([main,{t:1,p:[[42,50],[34,68],[50,78],[66,64],[60,40],[44,38],[38,52],[50,72],[80,72],...coil(96,214,5,50,11),...back.slice(0,4),[62,26],[52,48],[54,72],[46,95]]}])),
+ box(EYE+rope([main,{t:1,p:[[46,58],...coil(58,98,3,50,10,-1),[108,34],[120,24]]}],{'0-1':'o'}))],
+palomar:()=>[box(`<g transform="translate(120 0)">${EYE}</g>`+rope([{dbl:1,p:[[320,50],[250,50],[163,50]]},{t:1,p:[[163,46],[120,28],[70,34],[56,50],[70,66],[120,72],[163,54]]}])),
+ box(HK(140,96)+rope([{dbl:1,p:OH(104,-1).map(q=>q)},{t:1,p:bight.p.map(([a,b])=>[a,104-b])}],{'0-0':'uou'}),146),
+ box(rope([{dbl:1,p:OH(104,-1).slice(0,-1)},{t:1,w:4,p:[[92,60],[44,64],[20,96],[30,140],[66,146],[82,112],[70,74]]}],{'0-0':'uou','0-1':'u'})+HK(140,96)+'<path d="M84 140q26 14 58 8m-10-8l11 8-9 10" fill="none" stroke="var(--soft)" stroke-width="3" stroke-linecap="round"/>',162),
+ box(EYE+rope([{dbl:1,p:[[320,50],[200,50],[84,50]]},{t:1,p:[[48,50],...coil(54,82,4,50,11),[92,34],[104,26]]}]))],
+surgeon:()=>[box(rope([{dbl:1,p:[[320,42],[200,42],[46,42]]},{...bight,t:1}]),86),
+ box(rope([{dbl:1,p:OH(0,1)},{t:1,p:bight.p}],{'0-0':'uou'})),
+ box(rope([{dbl:1,p:OH2},{t:1,p:bight.p}],{'0-0':'uouou'})),
+ box(rope([{dbl:1,p:[[320,50],[240,50],[150,50]]},{t:1,p:[[150,46],[90,18],[30,50],[90,82],[150,54]]},{p:coil(150,186,4,50,12)}]))],
+blood:()=>[box(rope([{p:[[320,56],[200,56],[120,56],[50,56]]},{t:1,p:[[0,44],[90,44],[140,44],...coil(158,268,5,56,11),[288,38],[304,30]]}])),
+ box(rope([{p:[[320,56],[200,56],[120,56],[50,56]]},{t:1,p:[[0,44],[90,44],[136,44],...coil(168,268,5,56,11),[288,38],[270,16],[200,10],[156,24],[150,50],[148,90]]}],{'1-1':'u'})),
+ box(rope([{p:[[320,50],[230,50],[180,60],[150,62],...coil(136,36,4,50,11),[18,34],[30,10],[90,8],[146,22],[160,50],[166,96]]},{t:1,p:[[0,50],[90,50],[140,40],[170,38],...coil(184,284,4,50,11,-1),[302,66],[290,92],[230,92],[180,80],[160,50],[152,4]]}],{'0-0':'u','1-1':'u'})),
+ box(rope([{p:[[320,50],[210,50],[164,50]]},{t:1,p:[[0,50],[110,50],[156,50]]},{p:coil(108,150,3,50,10)},{t:1,p:coil(170,212,3,50,10)},{p:[[160,56],[162,88]]},{t:1,p:[[160,44],[158,12]]}]))]};
+
+/* rig drawing: parts from the rod down; gap = distance label below the part */
+const R={
+texas:[['bullet',['Bullet weight, slides','Kulvikt, glider']],['worm',['Offset hook inside soft worm','Offsetkrok dold i mjukbete']]],
+carolina:[['bullet',['Heavy sliding weight','Tung glidande vikt']],['bead',['Bead','Pärla']],['swivel',['Swivel','Lekande'],['about 90 cm','cirka 90 cm']],['worm',['Hook with soft bait','Krok med mjukbete']]],
+fixed:[['float',['Float, fixed','Fast flöte'],['30–75 cm','30–75 cm']],['shot',['Split shot','Blyhagel'],['15 cm','15 cm']],['hook',['Hook and worm','Krok och mask']]],
+slipbobber:[['stop',['Stop knot sets the depth','Stoppknut ger djupet']],['bead',['Bead','Pärla']],['float',['Float, slides','Glidande flöte'],['line runs freely','linan löper fritt']],['shot',['Split shot','Blyhagel'],['15 cm','15 cm']],['hook',['Hook and bait','Krok och bete']]],
+bottom:[['tri',['Three-way swivel','Trevägslekande'],['30 cm','30 cm'],['Hook on 45 cm leader','Krok på 45 cm tafs']],['sink',['Sinker on the bottom','Sänke på botten']]],
+fjordrig:[['tri',['Dropper loop','Upphängare'],['40–60 cm','40–60 cm'],['Hook with soft teaser','Krok med gummi']],['snap',['Snap','Beteslås']],['pilk',['Pilk or metal jig','Pirk eller metalljigg']]]};
+function rigSvg(id){let y=18,o='',x=78;const hook=(a,b)=>`<path d="M${a} ${b}v18a8 8 0 0 1-16 0v-5" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>`;const parts=R[id];let end=0;
+parts.forEach(([k,l,g,side])=>{y+=26;const lb=`<text x="116" y="${y+5}">${esc(t(l))}</text>`,D={bullet:`<path d="M${x} ${y-13}l9 24h-18z" fill="var(--soft)"/>`,bead:`<circle cx="${x}" cy="${y}" r="5.5" fill="var(--hot)"/>`,stop:`<path d="M${x-7} ${y-3}h14M${x-7} ${y+3}h14" stroke="var(--hot)" stroke-width="3.5"/>`,swivel:`<circle cx="${x}" cy="${y-8}" r="4" fill="none" stroke="var(--soft)" stroke-width="3"/><rect x="${x-4.5}" y="${y-4}" width="9" height="8" rx="3" fill="var(--soft)"/><circle cx="${x}" cy="${y+8}" r="4" fill="none" stroke="var(--soft)" stroke-width="3"/>`,shot:`<circle cx="${x}" cy="${y}" r="6.5" fill="var(--soft)"/>`,snap:`<ellipse cx="${x}" cy="${y}" rx="5" ry="10" fill="none" stroke="var(--soft)" stroke-width="3"/>`,
+float:`<path d="M${x} ${y-17}v34" stroke="var(--ink)" stroke-width="3"/><ellipse cx="${x}" cy="${y}" rx="10" ry="14" fill="#fff" stroke="var(--ink)" stroke-width="1.5"/><path d="M${x-10} ${y}a10 14 0 0 1 20 0z" fill="var(--hot)"/>`,hook:hook(x,y-8),
+worm:hook(x,y-8)+`<path d="M${x+1} ${y-8}q9 16 1 30t4 24" fill="none" stroke="var(--hot)" stroke-width="8" stroke-linecap="round" opacity=".85"/>`,sink:`<path d="M${x} ${y-10}q12 14 9 24a9 7 0 0 1-18 0q-3-10 9-24z" fill="var(--soft)"/>`,pilk:`<path d="M${x} ${y-12}q12 24 0 48q-10-24 0-48z" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.5"/>`+hook(x,y+32),
+tri:side?`<path d="M${x} ${y}Q46 ${y+4} 32 ${y+20}" fill="none" stroke="var(--hot)" stroke-width="2.5"/>${hook(32,y+20)}<path d="M36 ${y+20}q-9 14 0 24" stroke="var(--hot)" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="6" fill="var(--soft)"/><text x="116" y="${y+27}">${esc(t(side))}</text>`:''}[k];
+o+=D+lb;end=y;if(side)y+=26;if(g){y+=26;o+=`<text x="116" y="${y+5}" style="fill:var(--hotink)">↕ ${esc(t(g))}</text>`;y+=6}y+=k=='float'?8:0});
+return `<svg class="rig" viewBox="0 0 330 ${end+68}" aria-hidden="true"><path d="M${x} 6V${end-6}" stroke="var(--ink)" stroke-width="2.5"/>${o}</svg>`}
+const K=[
+{id:'trilene',n:['Trilene knot','Trilene-knut'],f:['Hooks, swivels and jigheads. Very strong.','Krok, lekande och jiggskalle. Mycket stark.'],s:[['Pass the line through the eye twice so it forms a small double loop.','Trä linan genom öglan två gånger så att en liten dubbelögla bildas.'],['Wrap the end 5 times around the main line.','Linda änden 5 varv runt huvudlinan.'],['Bring the end back and pass it through the double loop at the eye.','För tillbaka änden genom dubbelöglan vid kroken.'],['Wet it, pull tight and trim.','Fukta, dra åt och klipp.']]},
+{id:'palomar',n:['Palomar knot','Palomar-knut'],f:['Braided line to snaps, jigs and hooks.','Flätlina till beteslås, jiggar och krok.'],s:[['Double about 15 cm of line and pass the loop through the eye.','Dubbla cirka 15 cm lina och trä öglan genom krokögat.'],['Tie a loose overhand knot with the doubled line. The hook hangs in it.','Knyt en lös överhandsknut med dubbellinan. Kroken hänger i den.'],['Pass the loop over the whole hook.','För öglan över hela kroken.'],['Wet it, pull both lines tight and trim.','Fukta, dra i båda linorna och klipp.']]},
+{id:'clinch',n:['Improved clinch knot','Förbättrad clinch-knut'],f:['Spoons, spinners and wobblers.','Skeddrag, spinnare och wobbler.'],s:[['Thread the eye and wrap the end 6 times around the main line.','Trä öglan och linda änden 6 varv runt huvudlinan.'],['Pass the end through the gap next to the eye.','För änden genom gluggen närmast öglan.'],['Then pass it through the big loop you just made.','För den sedan genom den stora öglan som bildades.'],['Wet it, pull tight and trim.','Fukta, dra åt och klipp.']]},
+{id:'surgeon',n:["Surgeon's loop",'Kirurgögla'],f:['A loop for quick lure changes or droppers.','Ögla för snabba betesbyten eller upphängare.'],s:[['Fold the line back to double it.','Vik linan dubbel.'],['Tie a simple overhand knot with the doubled line. Do not tighten.','Knyt en enkel överhandsknut med dubbellinan. Dra inte åt.'],['Pass the loop end through a second time.','För ögleänden igenom en gång till.'],['Wet it, pull evenly and trim.','Fukta, dra jämnt och klipp.']]},
+{id:'blood',n:['Blood knot','Blodknut'],f:['Joins two lines of similar thickness.','Skarvar två linor med liknande tjocklek.'],s:[['Overlap the lines and wrap one 5 times around the other.','Lägg linorna omlott och linda den ena 5 varv runt den andra.'],['Bring that end back through the middle.','För tillbaka änden genom mitten.'],['Do the same with the other line, wrapping the opposite way. The ends leave the middle in opposite directions.','Gör samma sak med andra linan åt motsatt håll. Ändarna går ut åt varsitt håll.'],['Wet it, pull the main lines and trim.','Fukta, dra i huvudlinorna och klipp.']]},
+{id:'fjordrig',rig:1,n:['Bergen fjord rig','Bergen fjord-tackel'],f:['Cod, pollack and saithe. Two lures at once.','Torsk, lyrtorsk och gråsej. Två beten samtidigt.'],s:[['Tie a dropper loop 40–60 cm above the snap.','Knyt en upphängare 40–60 cm ovanför beteslåset.'],['Put a soft teaser or fly on the dropper.','Sätt gummi eller fluga på upphängaren.'],['Clip a pilk or metal jig at the bottom.','Häng pirk eller metalljigg längst ner.']]},
+{id:'bottom',rig:1,n:['Bottom rig','Bottenrigg'],f:['Natural bait for haddock, ling and catfish.','Naturligt bete för kolja, långa och malfisk.'],s:[['Tie the main line to one ring of a three-way swivel.','Knyt huvudlinan i en ring på trevägslekandet.'],['Tie the sinker on a 30 cm leader.','Knyt sänket på en 30 cm tafs.'],['Tie the hook on a longer leader, about 45 cm.','Knyt kroken på en längre tafs, cirka 45 cm.']]},
+{id:'slipbobber',rig:1,n:['Slip-bobber rig','Rigg med glidande flöte'],f:['Exact depth for perch and other small fish.','Exakt djup för abborre och annan småfisk.'],s:[['Put the stop knot, bead and float on the line, in that order.','Trä på stoppknut, pärla och flöte i den ordningen.'],['Clamp a split shot 15 cm above the hook.','Kläm fast ett blyhagel 15 cm ovanför kroken.'],['Slide the stop to set the depth. The float runs down for casting.','Flytta stoppet för att ställa djupet. Flötet glider ner vid kast.']]},
+{id:'fixed',rig:1,n:['Fixed-float rig','Rigg med fast flöte'],f:['The simplest rig, for shallow water.','Den enklaste riggen, för grunt vatten.'],s:[['Tie on the hook.','Knyt fast kroken.'],['Clamp a split shot 15 cm above it.','Kläm fast ett blyhagel 15 cm ovanför.'],['Attach a small float 30–75 cm above the shot.','Fäst ett litet flöte 30–75 cm ovanför haglet.']]},
+{id:'texas',rig:1,n:['Texas rig','Texasrigg'],f:['Thick weeds and snags.','Tät växtlighet och hinder.'],s:[['Slide a bullet weight on the line and tie on an offset hook.','Trä på en kulvikt och knyt fast en offsetkrok.'],['Push the hook 1 cm into the head of the worm, then out the side.','Stick kroken 1 cm in i maskens huvud och ut på sidan.'],['Pull the eye into the head, turn the hook and hide the point in the body.','Dra in öglan i huvudet, vrid kroken och göm spetsen i kroppen.']]},
+{id:'carolina',rig:1,n:['Carolina rig','Carolinarigg'],f:['Open bottom and long drop-offs.','Öppen botten och långa branter.'],s:[['Slide on a heavy weight and a bead, then tie on a swivel.','Trä på en tung vikt och en pärla, knyt sedan fast ett lekande.'],['Tie a leader of about 90 cm to the swivel.','Knyt en tafs på cirka 90 cm i lekandet.'],['Add a hook with a soft worm. Drag it slowly along the bottom.','Sätt på krok med mjuk mask. Dra den sakta längs botten.']]}];
+
+/* state */
+const mo=new Date().getMonth();
+let S={L:0,v:'guide',water:'fjord',place:'s',season:mo<2||mo>10?'winter':mo<5?'spring':mo<8?'summer':'autumn',sky:'cloud',baro:'steady',mode:'air',live:true,area:'by',air:null,wtemp:7,sp:null,cat:'all',saved:['trilene','fjordrig'],open:[]};
+S.air={winter:3,spring:9,summer:17,autumn:10}[S.season];
+const KEY='fishguide1';
+const load=d=>{if(d&&typeof d=='object')for(const k in S)if(typeof d[k]==typeof S[k]||k=='sp')S[k]=d[k];for(const k in F)if(!F[k][1][S[k]])S[k]=Object.keys(F[k][1])[0];if(!SP[S.sp])S.sp=null;if(!AREA[S.area]&&S.area!='gps')S.area='by';if(!['guide','fish','knots','log'].includes(S.v))S.v='guide';if(S.L!==1)S.L=0;if(!Array.isArray(S.saved))S.saved=[];if(!Array.isArray(S.open))S.open=[]};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const t=a=>a[S.L];
+const sea=()=>S0.includes(S.water);
+function waterC(){if(S.mode=='water')return S.wtemp;if(S.live&&D&&sea()&&D.sst!=null)return D.sst;if(sea())return Math.max(2,({winter:6,spring:8,summer:14,autumn:11})[S.season]*.7+S.air*.3);return Math.min(30,Math.max(1,S.air+({pond:1.5,stream:-2})[S.water]||S.air))}
+function rank(){const w=waterC();return Object.entries(SP).filter(([,p])=>p.env.includes(S.water)&&(S.place=='o'||!p.us)).map(([k,p])=>{let s=98-Math.abs(w-p.o)*3.2;if(w<p.lo)s-=(p.lo-w)*7;if(w>p.hi)s-=(w-p.hi)*7;const x=!!p.ban&&S.place=='s'||!!closed(k);return{k,x,s:x?0:Math.round(Math.max(5,s))}}).sort((a,b)=>b.s-a.s)}
+const nm=k=>SP[k].n[2],sub=k=>SP[k].n[S.L];
+const seg=(k)=>`<fieldset class="seg"><legend>${t(F[k][0])}</legend>${Object.entries(F[k][1]).map(([v,l])=>`<button id="c-${k}-${v}" data-f="${k}" data-v="${v}" aria-pressed="${S[k]==v}">${t(l)}</button>`).join('')}</fieldset>`;
+
+/* ---- places, live data ---- */
+Object.assign(T,{now:['Now at ','Just nu vid '],upd:['Update','Uppdatera'],lv:['Use live data','Använd livedata'],load1:['Loading live data…','Hämtar livedata…'],at:['Updated ','Uppdaterad '],old:['Offline. Data from ','Offline. Data från '],fail:['Could not load live data. Using your own settings below.','Kunde inte hämta livedata. Använder dina egna inställningar nedan.'],hand:['Live data is off. Using your own settings.','Livedata är av. Använder dina egna inställningar.'],
+gps:['My location','Min plats'],gpsno:['Location was not allowed or not found. Showing Byfjorden.','Platsen tilläts inte eller hittades inte. Visar Byfjorden.'],
+air2:['Air','Luft'],seaT:['Sea surface','Havsyta'],wind:['Wind','Vind'],cur:['Current','Ström'],press:['Pressure','Lufttryck'],tide:['Tide','Tidvatten'],gust:['gusts ','byar '],to:['towards ','mot '],high:['High ','Högt '],low:['Low ','Lågt '],esti:['rough estimate','grov uppskattning'],nod:['No data','Ingen data'],km:['forecast point ','prognospunkt '],kma:[' km away',' km bort'],rise:['Water rising','Stigande vatten'],falls:['Water falling','Sjunkande vatten'],light:['Daylight','Dagsljus'],
+food:['food advice','kostråd'],area:['Place','Plats']});
+const AREA={by:{n:'Byfjorden',c:[60.41,5.27],eat:{ling:['Do not eat ling or tusk from Byfjorden. Official warning: pollution.','Ät inte långa eller lubb från Byfjorden. Officiell varning: föroreningar.'],cod:['Pregnant or breastfeeding: do not eat cod from Byfjorden.','Gravid eller ammande: ät inte torsk från Byfjorden.']},notes:[['Do not eat anything caught in the inner harbour (Vågen), and no shellfish or brown crab meat from Byfjorden.','Ät inget som fångats i inre hamnen (Vågen), och inga skaldjur eller brunt krabbkött från Byfjorden.']]},
+so:{n:'Sotra',c:[60.35,5.0],eat:{},notes:[['The west side is open to ocean swell. Check waves before you fish from rock.','Västsidan är öppen för havsdyning. Kolla vågorna innan du fiskar från klipporna.']]},
+gr:{n:'Grimstadfjorden',c:[60.32,5.23],eat:{cod:['Pregnant or breastfeeding: do not eat cod from here, around Håkonsvern or Nordåsvatnet.','Gravid eller ammande: ät inte torsk härifrån, runt Håkonsvern eller Nordåsvatnet.']},notes:[['Haakonsvern is a naval base. Follow signs and restricted areas.','Haakonsvern är en marinbas. Följ skyltar och skyddsområden.']]},
+no:{n:'Nordåsvatnet',c:[60.32,5.31],eat:{cod:['Pregnant or breastfeeding: do not eat cod from Nordåsvatnet.','Gravid eller ammande: ät inte torsk från Nordåsvatnet.']},shut:{seatrout:['Sea trout fishing is closed in Nordåsvatnet (2026 rules). Check the new season.','Fiske efter havsöring är stängt i Nordåsvatnet (regler 2026). Kolla den nya säsongen.']},notes:[]},
+os:{n:'Osterfjorden',c:[60.55,5.45],eat:{},notes:[['Several salmon rivers run out here. Check the protected zones before you fish near a river mouth.','Flera laxälvar mynnar här. Kolla fredningszonerna innan du fiskar nära en älvmynning.']]}};
+const LINK=()=>`<p><a href="https://www.statsforvalteren.no/nn/vestland/miljo-og-klima/fiskeforvaltning/fiskereglar/kart/">${S.L?'Karta över fredningszoner':'Map of protected zones'}</a> · <a href="https://www.mattilsynet.no/mat-og-drikke/forbrukere/unnga-fisk-og-skalldyr-fra-forurensede-havner-fjorder-og-innsjoer">${S.L?'Kostråd':'Food warnings'}</a></p>`;
+let D=null,gps=null,busy=0,msg='';
+const DK='fishlive1',H=3600e3,far=(a,b)=>Math.hypot((a[0]-b[0])*111.2,(a[1]-b[1])*111.2*Math.cos(a[0]*Math.PI/180));
+const pos=()=>S.area=='gps'&&gps?gps:AREA[AREA[S.area]?S.area:'by'].c;
+function zone(){if(!sea()||S.place!='s')return null;if(S.area!='gps')return AREA[S.area];if(!gps)return null;const a=Object.values(AREA).map(z=>[far(gps,z.c),z]).sort((x,y)=>x[0]-y[0])[0];return a[0]<8?a[1]:null}
+const closed=k=>zone()?.shut?.[k],eatAdv=k=>zone()?.eat[k];
+const store=()=>{try{return JSON.parse(localStorage.getItem(DK))||{}}catch(e){return{}}};
+const cached=()=>{const d=store()[S.area];return d&&Date.now()-d.ts<12*H?d:null};
+const num=v=>typeof v=='number'&&isFinite(v)?v:null;
+async function get(u,as){const c=new AbortController,x=setTimeout(()=>c.abort(),12e3);try{const q=await fetch(u,{signal:c.signal});if(!q.ok)throw Error(q.status);return await q[as]()}finally{clearTimeout(x)}}
+const Q=o=>new URLSearchParams(o);
+async function weather([a,b]){const j=await get('https://api.open-meteo.com/v1/forecast?'+Q({latitude:a,longitude:b,current:'temperature_2m,precipitation,cloud_cover,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,is_day',hourly:'pressure_msl,wind_speed_10m,wind_gusts_10m,weather_code',daily:'sunrise,sunset',past_hours:3,forecast_hours:7,forecast_days:1,wind_speed_unit:'ms',timeformat:'unixtime',timezone:'auto'}),'json'),c=j.current,h=j.hourly;if(!c||num(c.temperature_2m)==null)throw Error('empty');
+const nxt=k=>h[k].filter((v,i)=>num(v)!=null&&h.time[i]*1e3>Date.now()-H),t0=h.time.findIndex(x=>x*1e3>=c.time*1e3-3.5*H),p0=num(h.pressure_msl[t0]);
+return{tz:j.timezone,air:c.temperature_2m,rain:num(c.precipitation)||0,cl:num(c.cloud_cover)??50,p:num(c.pressure_msl),dp:p0!=null&&num(c.pressure_msl)!=null?c.pressure_msl-p0:0,w:num(c.wind_speed_10m)||0,g:num(c.wind_gusts_10m)||0,wd:num(c.wind_direction_10m)||0,day:c.is_day,mw:Math.max(c.wind_speed_10m||0,...nxt('wind_speed_10m')),mg:Math.max(c.wind_gusts_10m||0,...nxt('wind_gusts_10m')),th:[c.weather_code,...nxt('weather_code')].some(v=>v>=95),sr:j.daily?.sunrise?.[0]*1e3||null,ss:j.daily?.sunset?.[0]*1e3||null}}
+async function marine(q){const j=await get('https://marine-api.open-meteo.com/v1/marine?'+Q({latitude:q[0],longitude:q[1],current:'sea_surface_temperature,ocean_current_velocity,ocean_current_direction,wave_height',hourly:'sea_level_height_msl',past_hours:2,forecast_hours:30,timeformat:'unixtime',timezone:'UTC',cell_selection:'sea'}),'json'),c=j.current||{},u=(j.current_units||{}).ocean_current_velocity,k={'km/h':1/3.6,'m/s':1}[u]||1/3.6,v=num(c.ocean_current_velocity);
+const L=j.hourly?.sea_level_height_msl||[],X=j.hourly?.time||[],ex=[];for(let i=1;i<L.length-1;i++){const[a,b,d]=[num(L[i-1]),num(L[i]),num(L[i+1])];if(a==null||b==null||d==null)continue;if(b>a&&b>=d)ex.push({t:X[i]*1e3,hi:1});if(b<a&&b<=d)ex.push({t:X[i]*1e3,hi:0})}
+return{sst:num(c.sea_surface_temperature),cur:v==null?null:v*k,cd:num(c.ocean_current_direction),wv:num(c.wave_height),dist:far(q,[j.latitude,j.longitude]),ex}}
+async function tides(q){const n=Date.now(),i=x=>new Date(x).toISOString().slice(0,16),x=await get('https://vannstand.kartverket.no/tideapi.php?'+Q({lat:q[0],lon:q[1],fromtime:i(n-8*H),totime:i(n+40*H),datatype:'tab',refcode:'cd',lang:'en',interval:60,dst:0,tzone:0,tide_request:'locationdata'}),'text'),
+d=[...new DOMParser().parseFromString(x,'text/xml').querySelectorAll('waterlevel')].map(e=>({t:Date.parse(e.getAttribute('time')),v:parseFloat(e.getAttribute('value')),f:e.getAttribute('flag')||''})).filter(e=>e.t&&isFinite(e.v));if(d.length<2)throw Error('no tides');
+return d.map((e,k)=>({t:e.t,v:e.v,hi:/high|flo|høy/i.test(e.f)?1:/low|fj/i.test(e.f)?0:+(e.v>(d[k-1]||d[k+1]).v)}))}
+async function refresh(force){if(!S.live)return;const a=S.area,q=pos();D=a=='gps'?(D&&D.a=='gps'&&far(D.q,q)<1?D:null):cached();if(D&&!force&&Date.now()-D.ts<30*6e4){apply();draw();return}
+const id=++busy;msg='load';if(S.v=='guide')nowDraw();
+const keepT=D&&D.tide&&D.tt>Date.now()-10*H&&D.tide.some(e=>e.t>Date.now()+12*H);
+const[w,m,k]=await Promise.allSettled([weather(q),marine(q),keepT?Promise.resolve(D.tide):tides(q)]);if(id!=busy)return;
+if(w.status=='rejected'){msg=D?'old':'fail';apply();draw();return}
+const mv=m.value||{sst:null,cur:null,ex:[]};D={a,q,ts:Date.now(),...w.value,...mv,tide:k.value||null,tt:keepT?D.tt:Date.now()};msg='';
+if(a!='gps')try{const o=store();o[a]=D;localStorage.setItem(DK,JSON.stringify(o))}catch(e){}apply();draw()}
+function apply(){if(!S.live)return;S.place=S.area!='gps'||!gps?'s':gps[0]>57.8&&gps[0]<71.4&&gps[1]>4&&gps[1]<31.2?(gps[0]<62?'s':'n'):'o';const m=new Date().getMonth();S.season=m<2||m>10?'winter':m<5?'spring':m<8?'summer':'autumn';if(!D)return;
+S.air=Math.max(-15,Math.min(32,Math.round(D.air)));S.sky=D.w>=8?'wind':D.rain>0?'rain':D.day===0?'night':D.cl>60?'cloud':'sun';S.baro=D.dp<=-1?'fall':D.dp>=2?'rise':'steady'}
+function pickArea(a){S.area=a;msg='';D=cached();apply();draw();refresh()}
+function locate(){if(!navigator.geolocation){say(t(T.gpsno));return}msg='load';nowDraw();navigator.geolocation.getCurrentPosition(p=>{gps=[+p.coords.latitude.toFixed(2),+p.coords.longitude.toFixed(2)];S.area='gps';D=null;refresh(true)},()=>{say(t(T.gpsno));pickArea('by')},{timeout:15e3,maximumAge:6e5})}
+const clock=x=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:D?.tz||'Europe/Oslo'}).format(x);
+const dir=d=>[['north','norr'],['north-east','nordost'],['east','öst'],['south-east','sydost'],['south','söder'],['south-west','sydväst'],['west','väst'],['north-west','nordväst']][Math.round(d/45)%8];
+const areaName=()=>S.area=='gps'?t(T.gps).toLowerCase():AREA[S.area].n;
+function safety(){if(Date.now()-D.ts>3*H)return[[1,['This forecast is more than 3 hours old. Get a new one before you go out.','Prognosen är mer än 3 timmar gammal. Hämta en ny innan du ger dig ut.']]];const o=[],B=D.mw>=10.8||D.mg>=14||D.wv>=1.5?2:D.mw>=8||D.mg>=11||D.wv>=.8?1:0,Sh=D.mw>=17||D.mg>=21?2:D.mw>=10.8||D.mg>=15||D.wv>=2?1:0,mx=`${Math.round(D.mw)} m/s (${t(T.gust)}${Math.round(D.mg)})`;
+if(D.th)o.push([2,['Thunder is forecast. Stay off the water and put the rod down.','Åska väntas. Håll dig borta från vattnet och lägg ner spöt.']]);
+o.push([B,[['Small boat: no wind warning for the next 6 hours, up to ','Liten båt: ingen vindvarning de närmaste 6 timmarna, upp till '],['Small boat: take care and stay close to land. Up to ','Liten båt: var försiktig och håll dig nära land. Upp till '],['Small boat: stay ashore. Wind or waves are too much, up to ','Liten båt: stanna i land. För mycket vind eller vågor, upp till ']][B].map(x=>x+mx+'.')]);
+if(Sh)o.push([Sh,Sh==2?['Shore: very strong wind. Do not fish from open rock.','Land: mycket stark vind. Fiska inte från öppna klippor.']:['Shore: choose a sheltered spot, away from waves.','Land: välj en plats i lä, borta från vågorna.']]);return o}
+function nowDraw(){$('hNow').textContent=t(T.now)+areaName();
+$('area').innerHTML=`<fieldset class="seg"><legend class="soft">${t(T.area)}</legend>${[...Object.entries(AREA).map(([k,a])=>[k,a.n]),['gps',t(T.gps)]].map(([k,n])=>`<button id="a-${k}" data-area="${k}" aria-pressed="${S.area==k}">${n}</button>`).join('')}</fieldset>`;
+$('ref').textContent=t(S.live?T.upd:T.lv);$('stat').textContent=!S.live?t(T.hand):msg=='load'?t(T.load1):msg=='old'&&D?t(T.old)+clock(D.ts):msg=='fail'||!D?t(T.fail):t(T.at)+clock(D.ts);
+const on=S.live&&D;$('warn').innerHTML=on?safety().map(([l,x])=>`<p class="warn ${['','mid','bad'][l]}">${t(x)}</p>`).join('')+(S.L?'<p class="soft" style="font-size:15px">Tumregel. Kolla alltid Yr före turen.</p>':'<p class="soft" style="font-size:15px">Rule of thumb. Always check Yr before you go.</p>'):'';
+if(on){const n=Date.now(),td=(D.tide||D.ex||[]).filter(e=>e.t>n).slice(0,2),est=!D.tide,no=`<span class="soft">${t(T.nod)}</span>`,rows=[[T.air2,Math.round(D.air)+' °C',S.sky&&t(F.sky[1][S.sky])],[T.seaT,D.sst==null?no:D.sst.toFixed(1)+' °C',D.sst!=null&&D.dist>3?t(T.km)+Math.round(D.dist)+t(T.kma):S.L?'prognos':'forecast'],[T.wind,Math.round(D.w)+' m/s',(S.L?'från ':'from ')+t(dir(D.wd))+', '+t(T.gust)+Math.round(D.g)],[T.cur,D.cur==null?no:D.cur.toFixed(1)+' m/s',D.cur!=null&&D.cd!=null?t(T.to)+t(dir(D.cd))+(S.L?', prognos':', forecast'):''],[T.tide,td.length?t(td[0].hi?T.rise:T.falls):no,td.map(e=>t(e.hi?T.high:T.low)+clock(e.t)+(e.v!=null?` (${Math.round(e.v)} cm)`:'')).join(', ')+(est&&td.length?', '+t(T.esti):'')],[T.press,D.p==null?no:Math.round(D.p)+' hPa',t(F.baro[1][S.baro])],[T.light,D.sr?clock(D.sr)+'–'+clock(D.ss):no,'']];
+$('data').innerHTML=rows.map(([a,b,c])=>`<div><dt>${t(a)}</dt><dd>${b}<small>${c||''}</small></dd></div>`).join('')}else $('data').innerHTML='';
+const z=zone();$('loc').innerHTML=(z?z.notes.concat(Object.values(z.shut||{})).map(x=>`<p>${t(x)}</p>`).join(''):'')+(S.place=='s'&&sea()?LINK():'')+`<p class="soft" style="font-size:15px">${S.L?'Väder och hav':'Weather and sea'}: <a href="https://open-meteo.com/">Open-Meteo</a> (MET Norway, Copernicus). ${S.L?'Tidvatten':'Tides'}: <a href="https://kartverket.no/sehavniva/">Kartverket</a>. CC BY 4.0. ${S.L?'Inte för navigering.':'Not for navigation.'}</p>`}
+function conds(){$('wseg').innerHTML=seg('water');$('cond').innerHTML=Object.keys(F).filter(k=>k!='water').map(seg).join('')}
+addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});addEventListener('online',()=>refresh(true));
+
+/* ---- catch log: stored in IndexedDB on this phone only ---- */
+const X={photo:['Pictures','Bilder'],addp:['Add pictures','Lägg till bilder'],sp:['Fish','Fisk'],oth:['Name of the fish','Fiskens namn'],len:['Length (cm)','Längd (cm)'],kg:['Weight (kg)','Vikt (kg)'],at:['Date and time','Datum och tid'],pl:['Place','Plats'],bait:['Bait or lure','Bete'],note:['Notes','Anteckningar'],rel:['Released','Återutsatt'],imp:['Restore backup','Återställ kopia']};
+const LT={add:['Add a catch','Lägg till fångst'],save:['Save catch','Spara fångst'],cancel:['Cancel','Avbryt'],exp:['Save backup','Spara kopia'],zx:['Close','Stäng'],hBk:['Backup','Säkerhetskopia'],pBk:['The log is stored only on this phone. Save a backup now and then so you do not lose it.','Loggen finns bara i den här telefonen. Spara en kopia ibland så att du inte förlorar den.']};
+let db=null,pics=[],edit=null,rows=[],dbErr=false;
+const open=()=>db||(db=new Promise((ok,no)=>{const q=indexedDB.open('fishlog',1);q.onupgradeneeded=()=>q.result.createObjectStore('c',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
+const tx=async(m,f)=>{const d=await open();return new Promise((ok,no)=>{const x=d.transaction('c',m),q=f(x.objectStore('c'));x.oncomplete=()=>ok(q&&q.result);x.onerror=x.onabort=()=>no(x.error)})};
+const fishName=c=>SP[c.sp]?`${nm(c.sp)}`:c.oth||t(['Other fish','Annan fisk']);
+const val=x=>{const v=parseFloat(String(x).replace(',','.'));return v>0&&v<1000?v:null};
+const MIN={cod:{s:40,n:55},haddock:{s:32,n:40},halibut:{s:84,n:84},seatrout:{s:35,n:35}};
+function check(){const k=$('i-sp').value,l=val($('i-len').value),m=S.place!='o'&&MIN[k]?.[S.place],e=$('small'),ban=k=='halibut'&&S.place=='s'||closed(k);$('oth').hidden=k!='other';e.hidden=!(ban||m&&l&&l<m);e.textContent=ban?t(['This fish is protected here. Release it.','Den här fisken är fredad här. Släpp tillbaka den.']):t([`Below the ${m} cm minimum. Release it.`,`Under minimimåttet ${m} cm. Släpp tillbaka den.`])}
+function logText(){for(const k in X)$('x-'+k).textContent=t(X[k]);for(const k in LT)$(k).textContent=t(LT[k]);$('hLog').textContent=t(T.log);$('pLog').textContent=t(['Pictures and notes stay on this phone.','Bilder och anteckningar stannar i telefonen.']);
+const s=$('i-sp'),v=s.value;s.innerHTML=Object.keys(SP).sort((a,b)=>!!SP[a].us-!!SP[b].us).map(k=>`<option value="${k}">${nm(k)}${nm(k)==sub(k)?'':' – '+sub(k)}</option>`).join('')+`<option value="other">${t(['Other fish','Annan fisk'])}</option>`;s.value=v||'cod';check();$('x-cond').textContent=condNow()?t(['Current weather and tide are saved with the catch.','Aktuellt väder och tidvatten sparas med fångsten.']):''}
+const localNow=(d=new Date)=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+const condNow=()=>S.live&&D&&Date.now()-D.ts<2*H?{air:D.air,sst:sea()?D.sst:null,w:D.w,wd:D.wd,p:D.p,up:((D.tide||D.ex||[]).find(e=>e.t>Date.now())||{}).hi}:null;
+const condText=c=>c?[c.air!=null&&`${t(T.air2)} ${Math.round(c.air)} °C`,c.sst!=null&&`${t(T.seaT).toLowerCase()} ${(+c.sst).toFixed(1)} °C`,c.w!=null&&`${t(T.wind).toLowerCase()} ${Math.round(c.w)} m/s`,c.up!=null&&t(c.up?T.rise:T.falls).toLowerCase()].filter(Boolean).join(', '):'';
+function showPics(){$('pics').innerHTML=pics.map((p,i)=>`<div><img src="${p}" alt=""><button type="button" data-rm="${i}" aria-label="${t(['Remove picture','Ta bort bild'])}"><span>×</span></button></div>`).join('')}
+function form(c){edit=c||null;pics=c?[...c.ph]:[];$('i-sp').value=c?c.sp:(S.sp||'cod');$('i-oth').value=c?.oth||'';$('i-len').value=c?.len??'';$('i-kg').value=c?.kg??'';$('i-at').value=c?.at||localNow();$('i-pl').value=c?c.pl:S.area=='gps'?'':AREA[S.area].n;$('i-bait').value=c?.bait||'';$('i-note').value=c?.note||'';$('i-rel').checked=!!c?.rel;$('form').hidden=false;$('add').hidden=true;$('cl').hidden=$('bk').hidden=true;showPics();check();$('x-cond').hidden=!!c;scrollTo(0,0)}
+function unform(){$('form').hidden=true;$('add').hidden=$('cl').hidden=$('bk').hidden=false;edit=null;pics=[];$('i-photo').value=''}
+function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{const k=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.82);c.width=c.height=0;d.length>100?ok(d):no()};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u})}
+$('i-photo').addEventListener('change',async e=>{for(const f of[...e.target.files]){if(pics.length>=6){say(t(['Up to 6 pictures','Högst 6 bilder']));break}try{pics.push(await shrink(f))}catch(_){say(t(['That picture could not be read','Bilden kunde inte läsas']))}}e.target.value='';showPics()});
+$('i-sp').addEventListener('change',check);$('i-len').addEventListener('input',check);
+$('form').addEventListener('submit',async e=>{e.preventDefault();const b=$('save');b.disabled=true;const at=$('i-at').value,near=Math.abs(new Date(at)-Date.now())<2*H,c={id:edit?edit.id:Date.now()+'-'+Math.random().toString(36).slice(2,7),sp:$('i-sp').value,oth:$('i-oth').value.trim(),len:val($('i-len').value),kg:val($('i-kg').value),at,pl:$('i-pl').value.trim(),bait:$('i-bait').value.trim(),note:$('i-note').value.trim(),rel:$('i-rel').checked,ph:pics,cond:edit?edit.cond:near?condNow():null};
+try{await tx('readwrite',s=>s.put(c));navigator.storage?.persist?.().catch(()=>{});unform();say(t(['Catch saved','Fångsten sparad']));await logDraw()}catch(_){say(t(['Could not save. Storage may be full.','Kunde inte spara. Lagringen kan vara full.']))}b.disabled=false});
+async function logDraw(){try{rows=(await tx('readonly',s=>s.getAll())).sort((a,b)=>String(b.at).localeCompare(String(a.at)))}catch(e){$('cl').innerHTML=`<p>${t(['This browser blocks storage, so the log cannot be used here.','Webbläsaren blockerar lagring, så loggen fungerar inte här.'])}</p>`;return}
+$('cl').innerHTML=rows.map(c=>{const d=new Date(c.at),w=isNaN(d)?'':new Intl.DateTimeFormat(S.L?'sv-SE':'en-GB',{dateStyle:'medium',timeStyle:'short'}).format(d);return`<article class="c"><h3>${esc(fishName(c))}</h3><p>${esc([c.len&&c.len+' cm',c.kg&&c.kg+' kg',c.rel&&t(X.rel).toLowerCase()].filter(Boolean).join(', '))}</p>${c.ph.length?`<div class="ph">${c.ph.map((p,i)=>`<img src="${p}" alt="${esc(fishName(c))}" data-z="${esc(c.id)}" data-i="${i}">`).join('')}</div>`:''}<p class="soft">${esc([w,c.pl,c.bait].filter(Boolean).join(' · '))}</p>${c.cond?`<p class="soft">${esc(condText(c.cond))}</p>`:''}${c.note?`<p style="white-space:pre-wrap;margin-top:6px">${esc(c.note)}</p>`:''}<div class="row"><button class="btn alt" data-ed="${esc(c.id)}">${t(['Edit','Ändra'])}</button><button class="btn alt" data-del="${esc(c.id)}">${t(['Delete','Ta bort'])}</button></div></article>`}).join('')||`<p class="soft" style="padding:8px 0 20px">${t(['No catches yet.','Inga fångster än.'])}</p>`}
+$('log').addEventListener('click',async e=>{const im=e.target.closest('[data-z]');if(im){$('zi').src=im.src;$('zoom').showModal();return}const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(b.id=='add')form();else if(b.id=='cancel')unform();else if(b.id=='zx')$('zoom').close();else if(d.rm){pics.splice(+d.rm,1);showPics()}
+else if(d.ed)form(rows.find(c=>c.id==d.ed));
+else if(d.del){if(!b.dataset.sure){b.dataset.sure=1;b.textContent=t(['Tap again to delete','Tryck igen för att ta bort']);setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=t(['Delete','Ta bort'])}},3500)}else{try{await tx('readwrite',s=>s.delete(d.del));logDraw()}catch(_){say(t(['Could not delete','Kunde inte ta bort']))}}}
+else if(b.id=='exp'){const f=new File([JSON.stringify({app:'fishlog',v:1,rows})],`fishing-log-${localNow().slice(0,10)}.json`,{type:'application/json'});try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(x){if(x.name=='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}});
+$('imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!='fishlog'||!Array.isArray(j.rows))throw 0;const str=(v,n)=>typeof v=='string'?v.slice(0,n):'',ok=j.rows.filter(c=>c&&typeof c.id=='string').map(c=>({id:c.id.slice(0,40),sp:SP[c.sp]?c.sp:'other',oth:str(c.oth,60),len:num(c.len),kg:num(c.kg),at:str(c.at,20),pl:str(c.pl,80),bait:str(c.bait,80),note:str(c.note,1000),rel:!!c.rel,ph:(Array.isArray(c.ph)?c.ph:[]).filter(p=>typeof p=='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p)).slice(0,6),cond:c.cond&&typeof c.cond=='object'?Object.fromEntries(['air','sst','w','wd','p','up'].map(k=>[k,num(c.cond[k])])):null}));
+await tx('readwrite',s=>{ok.forEach(c=>s.put(c))});say(t([ok.length+' catches restored',ok.length+' fångster återställda']));logDraw()}catch(_){say(t(['That is not a backup from this app','Det är ingen kopia från den här appen']))}});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+function live(){const r=rank(),cur=r.find(q=>q.k==S.sp)||r[0],p=SP[cur.k],no=S.place!='o',rule=closed(cur.k)||(no&&p.r&&p.r[S.place]),eat=eatAdv(cur.k),w=waterC();
+$('hero').innerHTML=fishSvg(cur.k)+`<h1>${nm(cur.k)}</h1><p class="sub">${sub(cur.k)}${cur.x?'':` · ${cur.s}% ${t(T.match)}`}</p>${rule?`<p class="rule${cur.x?' stop':''}">${t(rule)}</p>`:''}${eat?`<p class="rule stop">${t(eat)}</p>`:''}`;
+$('tLab').textContent=t(S.mode=='air'?T.air:T.wat);const v=S.mode=='air'?S.air:S.wtemp;$('tVal').textContent=v+' °C';const R0=$('temp');R0.min=S.mode=='air'?-15:0;R0.max=32;R0.value=v;R0.setAttribute('aria-valuetext',v+' °C');
+$('tEst').textContent=S.mode=='water'?t(T.meas):S.live&&D&&sea()&&D.sst!=null?'':t(T.est)+w.toFixed(0)+' °C';
+$('pick').innerHTML=r.map(q=>`<button data-sp="${q.k}" id="s-${q.k}" aria-pressed="${q.k==cur.k}">${fishSvg(q.k)}<span><b>${nm(q.k)}</b><small>${sub(q.k)}${eatAdv(q.k)?' · '+t(T.food):''}</small></span><span class="n">${q.x?t(T.prot):q.s+'%'}</span></button>`).join('');
+const dl=[['bait','b'],['depth','w'],['how','m']].map(([a,b])=>`<dt>${t(T[a])}</dt><dd>${t(p[b])}</dd>`).join('');
+$('how').innerHTML=cur.x?`<h2>${nm(cur.k)}</h2><p>${t(rule)}</p>`:`<h2>${t(T.catch)}${nm(cur.k).toLowerCase()}</h2><dl>${dl}</dl>${p.w0&&no?`<p style="margin-bottom:16px">${t(east)}</p>`:''}<button class="btn" id="goRig" data-rig="${p.rig}">${t(K.find(k=>k.id==p.rig).rig?T.rig:['Show the knot','Visa knuten'])}</button>`;
+$('tips').innerHTML=[S.sky,S.baro,S.live&&D&&sea()&&D.cur!=null&&(D.cur>=.1?'flow':'slack'),w<7&&'cold',no&&sea()&&'liver',no&&'live',no&&!sea()&&'card'].filter(Boolean).map(k=>`<li>${t(TIP[k])}</li>`).join('')}
+function fishList(){const q=$('qf').value.trim().toLowerCase(),row=([k,p])=>`<div class="fish">${fishSvg(k)}<div><h3>${nm(k)}</h3><p>${p.n[0]} · ${p.n[1]}<br><i class="soft">${p.la}</i></p></div>${p.un?`<p class="r soft">${t(T.noname)+t(p.un)}</p>`:''}${p.r?`<p class="r">${p.r.s===p.r.n?t(p.r.s):`<b>${S.L?'Söder om':'South of'} 62°N:</b> ${t(p.r.s)}<br><b>${S.L?'Norr om':'North of'} 62°N:</b> ${t(p.r.n)}`}</p>`:''}</div>`;
+const all=Object.entries(SP).filter(([,p])=>(p.n.join(' ')+' '+p.la).toLowerCase().includes(q)),g=(u,h)=>{const a=all.filter(([,p])=>!!p.us==u);return a.length?`<h3 class="grp">${t(h)}</h3>${a.map(row).join('')}`:''};
+$('fl').innerHTML=all.length?g(false,T.inNo)+g(true,T.outNo):`<p style="padding:20px 0">${t(T.none)}</p>`}
+function knots(){const cats={all:['All','Alla'],knot:['Knots','Knutar'],rig:['Rigs','Riggar'],saved:T.saved};if(!cats[S.cat])S.cat='all';$('kcat').innerHTML=Object.entries(cats).map(([k,l])=>`<button data-cat="${k}" id="k-${k}" aria-pressed="${S.cat==k}">${t(l)}</button>`).join('');
+const L=K.filter(k=>S.cat=='all'||(S.cat=='saved'?S.saved.includes(k.id):S.cat==(k.rig?'rig':'knot')));
+$('kl').innerHTML=L.map(k=>`<details class="k" id="d-${k.id}" ${S.open.includes(k.id)?'open':''}><summary><div><h3>${t(k.n)}</h3><p>${t(k.f)}</p></div></summary><div class="bd"></div></details>`).join('')||`<p class="soft">${S.L?'Inget sparat än.':'Nothing saved yet.'}</p>`;
+document.querySelectorAll('.k').forEach(d=>{const k=K.find(q=>'d-'+q.id==d.id),fill=()=>{if(d.open&&!d.dataset.f){d.dataset.f=1;const g=k.rig?null:DRAW[k.id]();d.querySelector('.bd').innerHTML=(k.rig?rigSvg(k.id):'')+`<ol>${k.s.map((s,i)=>`<li>${g?g[i]:''}<b>${i+1}.</b> ${t(s)}</li>`).join('')}</ol><div class="act"><button class="btn" data-save="${k.id}">${t(S.saved.includes(k.id)?T.saved:T.save)}</button><button class="btn alt" data-copy="${k.id}">${t(T.copy)}</button></div>`}};
+fill();d.addEventListener('toggle',()=>{fill();S.open=S.open.filter(x=>x!=k.id);if(d.open)S.open.push(k.id);keep()})})}
+function draw(){document.documentElement.lang=S.L?'sv':'en';$('ttl').textContent=t(T.ttl);[0,1].forEach(i=>$('l'+i).setAttribute('aria-pressed',S.L==i));
+for(const v of['guide','log','fish','knots']){$(v).hidden=S.v!=v;$('n-'+v).textContent=t({knots:T.nk,fish:T.nf,log:T.nl}[v]||T[v]);S.v==v?$('n-'+v).setAttribute('aria-current','page'):$('n-'+v).removeAttribute('aria-current')}
+$('hCond').textContent=t(T.cond);$('hBest').textContent=t(T.best);$('hTips').textContent=t(T.tips);$('hFish').textContent=t(T.fish);$('pFish').textContent=t(T.pf);$('hKn').textContent=t(T.knots);$('pKn').textContent=t(T.pk);$('qf').placeholder=t(T.find);$('qf').setAttribute('aria-label',t(T.find));
+$('src').innerHTML=(S.L?'Måtten för havet kontrollerades 25 december 2026 mot ':'Sea size limits were checked on 25 December 2026 against ')+`<a href="https://www.fiskeridir.no/fritidsfiske/minstemaal" style="color:var(--hotink)">Fiskeridirektoratet</a>`+(S.L?' och andra källor. Regler ändras, och Oslofjorden har strängare regler. Kontrollera före fiske.':' and other sources. Rules change, and the Oslofjord is stricter. Check before you fish.');
+if(S.v=='guide'){conds();nowDraw();live()}logText();if(S.v=='log')logDraw();if(S.v=='fish')fishList();if(S.v=='knots')knots();keep()}
+let tm;const say=m=>{$('say').textContent=m;$('say').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('say').hidden=true,1800)};
+async function copy(x){try{await navigator.clipboard.writeText(x);return true}catch(e){const a=document.createElement('textarea');a.value=x;a.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';document.body.append(a);a.select();a.setSelectionRange(0,x.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(b.id=='l0'||b.id=='l1'){S.L=+b.id[1];draw()}
+else if(b.id.startsWith('n-')){S.v=b.id.slice(2);draw();scrollTo(0,0)}
+else if(d.f){S[d.f]=d.v;if(d.f=='season')S.air={winter:3,spring:9,summer:17,autumn:10}[d.v];if(d.f=='water'||d.f=='place')S.sp=null;if(/season|sky|baro|place/.test(d.f))S.live=false;document.querySelectorAll(`[data-f=${d.f}]`).forEach(x=>x.setAttribute('aria-pressed',x==b));nowDraw();live();keep()}
+else if(d.area){S.sp=null;S.live=true;d.area=='gps'?locate():pickArea(d.area)}
+else if(b.id=='ref'){S.live=true;S.area=='gps'&&!gps?locate():refresh(true)}
+else if(d.sp){S.sp=d.sp;live();keep();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+else if(d.rig){S.v='knots';S.cat='all';S.open=[d.rig];draw();$('d-'+d.rig).scrollIntoView()}
+else if(d.cat){S.cat=d.cat;knots();keep()}
+else if(d.save){const i=S.saved.indexOf(d.save);i<0?S.saved.push(d.save):S.saved.splice(i,1);b.textContent=t(i<0?T.saved:T.save);keep()}
+else if(d.copy){const k=K.find(q=>q.id==d.copy);say(t(await copy(t(k.n)+'\n'+k.s.map((s,i)=>`${i+1}. ${t(s)}`).join('\n'))?T.copied:T.nocopy))}});
+$('temp').addEventListener('input',e=>{if(S.mode=='air'){S.air=+e.target.value;S.live=false}else S.wtemp=+e.target.value;nowDraw();live();keep()});
+$('qf').addEventListener('input',fishList);
+const start=d=>{let l=null;try{l=JSON.parse(localStorage.getItem(KEY))}catch(e){}load(d&&d.water?d:l);if(d&&d.q)$('qf').value=d.q;if(S.area=='gps')S.area='by';D=cached();apply();draw();refresh()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,q:$('qf').value}));hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
