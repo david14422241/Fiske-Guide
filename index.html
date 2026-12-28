@@ -38,12 +38,12 @@ section{padding:26px 0}.soft{color:var(--soft)}
 <main id="guide">
 <style>
 .hero{background:linear-gradient(var(--sea),#052e3a);color:#fff;padding:4px 0 24px}
-.hero svg{display:block;width:100%;max-width:470px;margin:auto}
+.hero img{display:block;width:100%;height:auto;max-width:470px;margin:10px auto 14px;border-radius:14px}
 .hero h1{font-size:50px}.hero .sub{font-size:19px;margin-top:4px}
 .hero .rule{margin-top:12px;padding:10px 14px;border-radius:10px;background:#ffffff1f}
 .stop{background:var(--hot)!important;color:#2a0b00;font-weight:600}
 .pick{display:grid;gap:0}.pick button{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;min-height:58px;padding:6px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:start}
-.pick button[aria-pressed=true] b{color:var(--hotink)}.pick svg{width:70px;display:block}
+.pick button[aria-pressed=true] b{color:var(--hotink)}.pick img{width:70px;height:auto;border-radius:8px;display:block}
 .pick b,.pick small{display:block;line-height:1.25}.pick small{color:var(--soft);font-size:15px}
 .pick .n{font-weight:600;font-variant-numeric:tabular-nums}
 .temp{margin-bottom:18px}.temp div{display:flex;justify-content:space-between;font-weight:600}
@@ -110,11 +110,16 @@ a{color:var(--hotink)}
 <main id="fish" hidden>
 <style>
 .find{width:100%;height:48px;font-size:17px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);margin:14px 0 4px;-webkit-appearance:none}
-.fish{border-bottom:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:104px 1fr;gap:4px 14px}
-.fish svg{width:104px}.fish h3{font-size:25px}.fish p{line-height:1.4}.fish .r{grid-column:1/-1}
+.fish{width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;padding:16px 0;display:grid;grid-template-columns:104px 1fr;gap:4px 14px}
+.fish img{width:104px;height:auto;border-radius:10px;display:block}.fish h3{font-size:25px}.fish p{line-height:1.4}.fish .r{grid-column:1/-1}
 .grp{margin:26px 0 0}
+.fish b.nm{display:block;font:700 25px/1.08 "Barlow Semi Condensed",system-ui,sans-serif}.fish span{line-height:1.4}.fish .go{display:block;margin-top:4px;font-weight:600;color:var(--hotink)}
+#fd .big{display:block;width:100%;height:auto;border-radius:14px;margin-top:14px}#fd h2{font-size:40px;margin:16px 0 4px}#fd h3{margin:26px 0 8px}#fd dl{margin:0 0 18px}#fd dt{font-weight:600;color:var(--hotink)}#fd dd{margin:0 0 13px}#fd .warn{margin-top:12px}
+.cr{font-size:15px;color:var(--soft);margin-top:6px}
+.cmp{width:100%;table-layout:fixed;border-collapse:collapse;margin:0 0 8px}.cmp th,.cmp td{width:50%;vertical-align:top;text-align:start;padding:8px 6px 8px 0;border-bottom:1px solid var(--line);line-height:1.35}.cmp th+th,.cmp td+td{padding:8px 0 8px 6px}.cmp img{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:6px}.cmp thead th{font:700 21px "Barlow Semi Condensed",system-ui,sans-serif}.cmp tbody th{border:0;padding:10px 0 0;font-weight:600;color:var(--hotink)}
+.credits li{margin-bottom:7px}.credits{padding-left:20px;margin:0 0 18px}
 </style>
-<section><div class="in"><h2 id="hFish"></h2><p class="soft" id="pFish"></p><input class="find" id="qf" type="search" autocomplete="off" autocorrect="off"><div id="fl"></div><p class="soft" style="margin-top:20px" id="src"></p></div></section>
+<section><div class="in" id="fd" hidden></div><div class="in" id="fa"><h2 id="hFish"></h2><p class="soft" id="pFish"></p><input class="find" id="qf" type="search" autocomplete="off" autocorrect="off"><div id="fl"></div><details class="k sx" id="cmps"><summary><div><h3 id="hCmp"></h3><p id="pCmp"></p></div></summary><div id="cmpl"></div></details><details class="k" id="creds"><summary><h3 id="hCred"></h3></summary><div id="credl"></div></details><p class="soft" style="margin-top:20px" id="src"></p></div></section>
 </main>
 <main id="knots" hidden>
 <style>
@@ -172,67 +177,93 @@ card:['Fresh water usually needs a local fishing permit (fiskekort). Check the l
 const nolim=['No minimum size for your own use.','Inget minimimått för eget bruk.'],loc=['Local permit and local size rules apply.','Lokalt fiskekort och lokala mått gäller.'];
 const lingr=['No size limit in the main official list. Check before you keep one.','Inget mått i den officiella huvudlistan. Kontrollera innan du behåller fisken.'];
 const S0=['fjord','ocean'];
-// c: back, belly, fin | h: half height | d: dorsal fins | a: anal fins [from,to,height] | t: tail
 const SP={
-cod:{n:['Cod','Torsk','Torsk'],la:'Gadus morhua',env:S0,o:7,lo:1,hi:16,rig:'fjordrig',c:['#74805a','#eef0e2','#59633f'],h:27,d:[[62,92,17],[97,130,15],[135,162,11]],a:[[98,128,12],[134,160,10]],t:'sq',barb:1,p:'dots',
+cod:{n:['Cod','Torsk','Torsk'],la:'Gadus morhua',env:S0,o:7,lo:1,hi:16,rig:'fjordrig',
  r:{s:['Minimum 40 cm.','Minst 40 cm.'],n:['Minimum 55 cm within 4 nautical miles of the coast baseline, 44 cm outside.','Minst 55 cm inom 4 sjömil från grundlinjen, 44 cm utanför.']},
  b:['Pilk or metal jig, soft shad on a jighead, mussel or shrimp.','Pirk, gummijigg på jiggskalle, mussla eller räka.'],w:['Near the bottom by drop-offs, reefs and kelp, often 10–60 m.','Nära botten vid branter, grund och tång, ofta 10–60 m.'],m:['Let the lure touch bottom, lift it about a metre, then let it fall. Most bites come on the drop.','Låt draget nå botten, lyft ungefär en meter och låt det falla. De flesta huggen kommer på fallet.']},
-pollack:{n:['Pollack','Lyrtorsk (bleka)','Lyr'],la:'Pollachius pollachius',env:S0,o:12,lo:4,hi:19,rig:'fjordrig',c:['#6e5a34','#e5d5ac','#51421f'],h:24,d:[[66,90,14],[95,128,14],[133,162,10]],a:[[78,126,11],[133,160,9]],t:'sq',r:{s:nolim,n:nolim},
+pollack:{n:['Pollack','Lyrtorsk (bleka)','Lyr'],la:'Pollachius pollachius',env:S0,o:12,lo:4,hi:19,rig:'fjordrig',r:{s:nolim,n:nolim},
  b:['Slim soft lure, sandeel imitation or wobbler.','Smal gummijigg, tobisimitation eller wobbler.'],w:['Kelp edges, wrecks and steep rock, 5–40 m.','Tångkanter, vrak och branta berg, 5–40 m.'],m:['Lower to just above the kelp and wind up slowly and evenly. Keep the first run away from the rock.','Släpp ner till strax ovanför tången och veva sakta uppåt. Håll första rusningen borta från berget.']},
-saithe:{n:['Saithe','Gråsej','Sei'],la:'Pollachius virens',env:S0,o:10,lo:2,hi:18,rig:'fjordrig',c:['#24383f','#dfe9ea','#1a292f'],h:22,d:[[66,90,13],[95,128,13],[133,162,10]],a:[[80,126,10],[133,160,9]],t:'fork',p:'line',r:{s:nolim,n:nolim},
+saithe:{n:['Saithe','Gråsej','Sei'],la:'Pollachius virens',env:S0,o:10,lo:2,hi:18,rig:'fjordrig',r:{s:nolim,n:nolim},
  b:['Small metal jig, spoon or a string of flies.','Liten metalljigg, skeddrag eller häckla.'],w:['Schools in current by points and sounds, surface to 80 m.','Stim i ström vid uddar och sund, från ytan till 80 m.'],m:['Count the lure down and note the depth of the first bite, then stay there. Retrieve quickly.','Räkna ner draget, notera djupet vid första hugget och håll dig där. Veva snabbt.']},
-mackerel:{n:['Mackerel','Makrill','Makrell'],la:'Scomber scombrus',env:S0,o:15,lo:9,hi:22,rig:'fjordrig',c:['#1f6d8c','#f3f7f5','#174b61'],h:17,d:[[70,92,12],[128,142,8]],a:[[128,142,8]],t:'moon',p:'waves',r:{s:nolim,n:nolim},
+mackerel:{n:['Mackerel','Makrill','Makrell'],la:'Scomber scombrus',env:S0,o:15,lo:9,hi:22,rig:'fjordrig',r:{s:nolim,n:nolim},
  b:['Small silver spoon, metal jig or a string of flies.','Litet silverfärgat skeddrag, metalljigg eller häckla.'],w:['Upper 10 m in summer. Look for birds and rippling water.','Översta 10 m på sommaren. Leta efter fåglar och krusningar.'],m:['Cast past the school and retrieve fast. Kill, bleed and chill the fish at once.','Kasta bortom stimmet och veva snabbt. Avliva, avbloda och kyl fisken direkt.']},
-haddock:{n:['Haddock','Kolja','Hyse'],la:'Melanogrammus aeglefinus',env:S0,o:8,lo:2,hi:15,rig:'bottom',c:['#69757d','#f5f6f4','#444f56'],h:24,d:[[60,84,24],[95,128,12],[133,162,10]],a:[[98,128,11],[134,160,9]],t:'fork',barb:1,p:'thumb',
+haddock:{n:['Haddock','Kolja','Hyse'],la:'Melanogrammus aeglefinus',env:S0,o:8,lo:2,hi:15,rig:'bottom',
  r:{s:['Minimum 32 cm.','Minst 32 cm.'],n:['Minimum 40 cm.','Minst 40 cm.']},
  b:['Mussel, shrimp, lugworm or a strip of mackerel on a small hook.','Mussla, räka, sandmask eller makrillstrimla på liten krok.'],w:['Soft or sandy bottom, often 30–100 m.','Mjuk botten eller sand, ofta 30–100 m.'],m:['Rest the bait on the bottom and strike gently. The mouth is soft.','Låt betet ligga på botten och kroka mjukt. Munnen är mjuk.']},
-ling:{n:['Ling','Långa','Lange'],la:'Molva molva',env:S0,o:8,lo:3,hi:14,rig:'bottom',c:['#7a5338','#ecdfcf','#553723'],h:15,d:[[58,74,10],[79,170,10]],a:[[95,170,9]],t:'rd',barb:1,p:'dots',r:{s:lingr,n:lingr},
+ling:{n:['Ling','Långa','Lange'],la:'Molva molva',env:S0,o:8,lo:3,hi:14,rig:'bottom',r:{s:lingr,n:lingr},
  b:['Large strip of mackerel or saithe on a strong hook.','Stor bit makrill eller sej på kraftig krok.'],w:['Deep slopes and rocky bottom, usually below 60 m.','Djupa branter och stenbotten, oftast under 60 m.'],m:['Hold the bait just off the bottom. Fish from deep water rarely survive release, so stop when you have enough.','Håll betet strax ovanför botten. Fisk från djupt vatten överlever sällan återutsättning, så sluta när du har nog.']},
-halibut:{n:['Halibut','Hälleflundra','Kveite'],la:'Hippoglossus hippoglossus',env:S0,o:7,lo:1,hi:14,rig:'fjordrig',c:['#4c5a50','#76867a','#39453d'],h:31,d:[[48,176,13]],a:[[60,176,13]],t:'moon',flat:1,p:'dots',ban:1,
+halibut:{n:['Halibut','Hälleflundra','Kveite'],la:'Hippoglossus hippoglossus',env:S0,o:7,lo:1,hi:14,rig:'fjordrig',ban:1,
  r:{s:['Protected all year south of 62°N. Do not target it, and release any you catch.','Fredad hela året söder om 62°N. Rikta inte fisket mot den och släpp tillbaka fångad fisk.'],n:['Keep only fish from 84 to 200 cm. Check seasonal rules.','Behåll bara fisk mellan 84 och 200 cm. Kolla säsongsregler.']},
  b:['Large soft shad or a whole dead saithe.','Stor gummijigg eller hel död sej.'],w:['Sand flats and slopes with current, 10–60 m.','Sandbotten och sluttningar med ström, 10–60 m.'],m:['Drift slowly and work the lure within a few metres of the bottom. Never lift a big fish into a small boat.','Driv sakta och håll betet några meter från botten. Lyft aldrig in en stor fisk i liten båt.']},
-seatrout:{n:['Sea trout','Havsöring','Sjøørret'],la:'Salmo trutta',env:S0,o:12,lo:4,hi:18,rig:'clinch',c:['#6f8790','#f7f9f7','#566a72'],h:23,d:[[88,116,17]],a:[[132,150,12]],t:'sq',adi:1,p:'dark',
+seatrout:{n:['Sea trout','Havsöring','Sjøørret'],la:'Salmo trutta',env:S0,o:12,lo:4,hi:18,rig:'clinch',
  r:{s:['Minimum 35 cm in the sea. No fishing within 100 m of salmon and sea trout rivers. Check county closed periods.','Minst 35 cm i havet. Inget fiske inom 100 m från lax- och havsöringsälvar. Kolla länets fredningstider.'],n:['Minimum 35 cm, or 30 cm from Nordland north. No fishing within 100 m of salmon and sea trout rivers.','Minst 35 cm, eller 30 cm från Nordland och norrut. Inget fiske inom 100 m från lax- och havsöringsälvar.']},
  b:['Slim spoon, coastal wobbler or shrimp fly behind a float.','Smalt skeddrag, kustwobbler eller räkfluga bakom kastflöte.'],w:['Shallow bays with mussels, seaweed and current, 0–4 m.','Grunda vikar med musslor, tång och ström, 0–4 m.'],m:['Cast along the shore before you wade. Vary the speed and add short pauses.','Kasta längs stranden innan du vadar. Variera farten och gör korta stopp.']},
-trout:{n:['Brown trout','Öring','Ørret'],la:'Salmo trutta',env:['stream','river','lake'],o:13,lo:4,hi:20,rig:'clinch',c:['#7b6a2e','#f3e5b5','#6a5520'],h:23,d:[[88,116,17]],a:[[132,150,12]],t:'sq',adi:1,p:'red',r:{s:loc,n:loc},
+trout:{n:['Brown trout','Öring','Ørret'],la:'Salmo trutta',env:['stream','river','lake'],o:13,lo:4,hi:20,rig:'clinch',r:{s:loc,n:loc},
  b:['Small spinner, spoon or floating wobbler, or a worm on a small hook.','Liten spinnare, skeddrag eller flytande wobbler, eller mask på liten krok.'],w:['Calm pockets beside fast water, behind rocks and at the head of pools.','Lugna fickor intill strömmen, bakom stenar och i början av höljor.'],m:['Stay low and quiet, cast beyond the fish and let the current carry the lure in.','Håll dig låg och tyst, kasta bortom fisken och låt strömmen föra in draget.']},
-perch:{n:['Perch','Abborre','Abbor'],la:'Perca fluviatilis',env:['pond','lake','river'],o:18,lo:4,hi:26,rig:'slipbobber',c:['#5f7d2a','#f7efb4','#d1401f'],h:29,d:[[58,100,20],[105,135,14]],a:[[118,138,12]],t:'fork',p:'bars',r:{s:loc,n:loc},w0:1,
+perch:{n:['Perch','Abborre','Abbor'],la:'Perca fluviatilis',env:['pond','lake','river'],o:18,lo:4,hi:26,rig:'slipbobber',r:{s:loc,n:loc},w0:1,
  b:['Worm under a float, small jig or spinner.','Mask under flöte, liten jigg eller spinnare.'],w:['Schools by weeds, docks and drop-offs. Deeper in cold months.','Stim vid vass, bryggor och branter. Djupare när det är kallt.'],m:['Move until you find the school, then keep the same depth and spot.','Flytta tills du hittar stimmet och håll sedan samma djup och plats.']},
-pike:{n:['Pike','Gädda','Gjedde'],la:'Esox lucius',env:['lake','pond','river'],o:15,lo:3,hi:24,rig:'palomar',c:['#4c6a27','#eef0c0','#a5702a'],h:18,d:[[142,170,17]],a:[[145,170,13]],t:'fork',snout:1,p:'light',r:{s:loc,n:loc},w0:1,
+pike:{n:['Pike','Gädda','Gjedde'],la:'Esox lucius',env:['lake','pond','river'],o:15,lo:3,hi:24,rig:'palomar',r:{s:loc,n:loc},w0:1,
  b:['Large bright spoon, spinnerbait or wide-wobbling lure.','Stort färgstarkt skeddrag, spinnerbait eller brett gående wobbler.'],w:['Weedy bays and flats, about 1–3 m.','Vassrika vikar och grundområden, cirka 1–3 m.'],m:['Always use a wire leader, since the teeth cut line. Retrieve steadily, then jerk if nothing follows.','Använd alltid ståltafs, tänderna kapar linan. Veva jämnt och rycka till om inget följer efter.']},
-walleye:{n:['Walleye','Glasögongös','Walleye'],un:['Closest relative in Norway: gjørs (zander).','Närmaste släkting i Norge: gjørs (gös).'],la:'Sander vitreus',env:['lake','river'],o:18,lo:5,hi:25,rig:'slipbobber',us:1,c:['#8a7426','#f5efd2','#6a571a'],h:21,d:[[62,98,18],[104,136,14]],a:[[116,136,11]],t:'fork',p:'dark',
+walleye:{n:['Walleye','Glasögongös','Walleye'],un:['Closest relative in Norway: gjørs (zander).','Närmaste släkting i Norge: gjørs (gös).'],la:'Sander vitreus',env:['lake','river'],o:18,lo:5,hi:25,rig:'slipbobber',us:1,
  b:['Jig, shallow wobbler or worm.','Jigg, grundgående wobbler eller mask.'],w:['Reefs and drop-offs on hard bottom. Shallower in low light.','Grund och branter med hård botten. Grundare i svagt ljus.'],m:['Fish dusk, night or cloudy days, just off the bottom.','Fiska i skymning, natt eller vid moln, strax ovanför botten.']},
-bass:{n:['Largemouth bass','Öringabborre','Lakseabbor'],la:'Micropterus salmoides',env:['lake','pond','river'],o:24,lo:13,hi:31,rig:'texas',us:1,c:['#3f6b3a','#eef3d8','#2f5230'],h:29,d:[[64,96,14],[99,132,18]],a:[[112,134,13]],t:'fork',p:'band',
+bass:{n:['Largemouth bass','Öringabborre','Lakseabbor'],la:'Micropterus salmoides',env:['lake','pond','river'],o:24,lo:13,hi:31,rig:'texas',us:1,
  b:['Surface popper, spinnerbait or Texas-rigged worm.','Ytpopper, spinnerbait eller Texasriggad mask.'],w:['Weeds, logs, docks and points.','Vass, stockar, bryggor och uddar.'],m:['Start on top at dawn. If nothing happens in 15 minutes, go down with a spinnerbait, then a slow worm.','Börja i ytan i gryningen. Händer inget på 15 minuter, byt till spinnerbait och sedan långsam mask.']},
-sunfish:{n:['Sunfish (pumpkinseed)','Solabborre','Rødgjellet solabbor'],la:'Lepomis gibbosus',env:['pond','lake','stream'],o:24,lo:12,hi:31,rig:'fixed',us:1,c:['#2d7f86','#f6a13d','#c9671d'],h:37,d:[[62,132,16]],a:[[108,136,13]],t:'fork',p:'red',
+sunfish:{n:['Sunfish (pumpkinseed)','Solabborre','Rødgjellet solabbor'],la:'Lepomis gibbosus',env:['pond','lake','stream'],o:24,lo:12,hi:31,rig:'fixed',us:1,
  b:['Small worm or cricket on a #6–#8 hook.','Liten mask eller syrsa på krok nr 6–8.'],w:['Around brush, weeds and docks, about 0.5–3 m.','Vid grenar, vass och bryggor, cirka 0,5–3 m.'],m:['Hang the bait halfway down, close to cover. Move after a few quiet minutes.','Häng betet halvvägs ner, nära skydd. Flytta efter några lugna minuter.']},
-crappie:{n:['Crappie','Crappie','Crappie'],un:['It belongs to the same family as lakseabbor.','Den tillhör samma familj som lakseabbor.'],la:'Pomoxis',env:['lake','pond'],o:21,lo:11,hi:28,rig:'slipbobber',us:1,c:['#66767b','#f2f4ee','#465358'],h:35,d:[[80,130,20]],a:[[92,134,17]],t:'fork',p:'dark',
+crappie:{n:['Crappie','Crappie','Crappie'],un:['It belongs to the same family as lakseabbor.','Den tillhör samma familj som lakseabbor.'],la:'Pomoxis',env:['lake','pond'],o:21,lo:11,hi:28,rig:'slipbobber',us:1,
  b:['Small plastic jig or minnow imitation.','Liten plastjigg eller småfiskimitation.'],w:['Brush and reeds in spring, deeper ledges later.','Grenar och vass på våren, djupare kanter senare.'],m:['Lower the jig, wait 30 seconds, then move to the next spot.','Sänk jiggen, vänta 30 sekunder och flytta till nästa ställe.']},
-catfish:{n:['Channel catfish','Prickig dvärgmal','Kanalmalle'],la:'Ictalurus punctatus',env:['river','lake','pond'],o:25,lo:14,hi:33,rig:'bottom',us:1,c:['#55646e','#eceee8','#39454d'],h:23,d:[[72,88,20]],a:[[112,152,13]],t:'fork',adi:1,whisk:1,p:'dark',
+catfish:{n:['Channel catfish','Prickig dvärgmal','Kanalmalle'],la:'Ictalurus punctatus',env:['river','lake','pond'],o:25,lo:14,hi:33,rig:'bottom',us:1,
  b:['Worms, chicken liver or cut bait. Load the hook well.','Mask, kycklinglever eller fiskbit. Beta kroken rejält.'],w:['Deep, quiet holes. Heads of pools at dusk and night.','Djupa, lugna hål. Början av höljor i skymning och natt.'],m:['Leave the bait on the bottom at least 20 minutes and wait until the line moves off steadily.','Låt betet ligga på botten minst 20 minuter och vänta tills linan går iväg stadigt.']}};
 const east=['Mostly eastern and inland Norway, uncommon in the west.','Mest i östra Norge och inlandet, ovanlig i väst.'];
 
-/* fish drawing */
-let uid=0;
-function fishSvg(k){const p=SP[k],[bk,be,fi]=p.c,h=p.h,id='f'+uid++,x0=p.snout?10:18,B=(s,t)=>{const u=1-t,q=p.snout?h*.45:h*1.15;return[u**3*x0+3*u*u*t*46+3*u*t*t*112+t**3*186,60+s*(3*u*u*t*q+3*u*t*t*h*1.35+t**3*5)]};
-const yAt=(s,x)=>{let b=60;for(let t=0;t<=1;t+=.01){const q=B(s,t);if(q[0]>=x){b=q[1];break}}return b};
-const fin=(s,[a,b,g])=>`<path d="M${a} ${yAt(s,a)-s*3}Q${a+(b-a)*.25} ${yAt(s,a)+s*g*1.25} ${a+(b-a)*.45} ${yAt(s,(a+b)/2)+s*g} L${b+4} ${yAt(s,b)+s*g*.35} L${b} ${yAt(s,b)-s*3}Z" fill="${fi}"/>`;
-const body=`M${x0} 60C46 ${60-(p.snout?h*.45:h*1.15)} 112 ${60-h*1.35} 186 55V65C112 ${60+h*1.35} 46 ${60+(p.snout?h*.45:h*1.15)} ${x0} 60Z`;
-const tail={sq:'M182 55L214 38Q210 60 214 82L182 65Z',fork:'M182 55L218 34Q203 60 218 86L182 65Z',moon:'M183 56L222 28Q200 60 222 92L183 64Z',rd:'M182 54Q210 42 212 60Q210 78 182 66Z'}[p.t];
-let pt='';const rnd=i=>{const v=Math.sin(i*12.9898)*43758.5453;return v-Math.floor(v)};
-if(p.p=='bars')for(let x=66;x<180;x+=21)pt+=`<path d="M${x} 20L${x+9} 20L${x+4} 74Z" fill="#2b3f12" opacity=".75"/>`;
-if(p.p=='waves')for(let x=52;x<184;x+=9)pt+=`<path d="M${x} 36q7 5 1 10t2 11" fill="none" stroke="#0b2d3b" stroke-width="3"/>`;
-if(/dots|dark|red|light/.test(p.p))for(let i=0;i<46;i++){const x=52+rnd(i+1)*128,y=60-h+rnd(i+77)*h*(p.flat?2:1.35);pt+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${p.p=='light'?2.6:p.p=='dots'?2.1:1.8}" fill="${p.p=='light'?'#e2e59a':p.p=='red'&&i%3==0?'#d23b1c':'#26301f'}" opacity="${p.p=='dots'?.4:.75}"/>`}
-if(p.p=='thumb')pt+='<ellipse cx="72" cy="56" rx="7" ry="9" fill="#1c2327"/>';
-if(p.p=='band')pt+='<path d="M40 60H188" stroke="#1d331b" stroke-width="8" stroke-dasharray="13 3"/>';
-const lat=p.p=='band'?'':`<path d="M54 ${60-h*.42}Q110 ${60-h*.5} 184 60" fill="none" stroke="${p.p=='thumb'?'#1c2327':be}" stroke-width="1.8" opacity=".85"/>`;
-const ex=p.snout?42:36;
-return `<svg viewBox="0 8 226 106" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".12" stop-color="${bk}"/><stop offset=".55" stop-color="${bk}" stop-opacity="1"/><stop offset=".86" stop-color="${be}"/></linearGradient><clipPath id="${id}c"><path d="${body}"/></clipPath></defs>
-<path d="${tail}" fill="${fi}"/>${p.d.map(f=>fin(-1,f)).join('')}${p.a.map(f=>fin(1,f)).join('')}${p.adi?`<path d="M158 ${yAt(-1,158)+2}q8-10 13-5l-5 8z" fill="${fi}"/>`:''}${p.flat?'':`<path d="M${p.snout?96:70} ${yAt(1,80)-4}q3 14 15 13l-3-14z" fill="${fi}"/>`}
-<path d="${body}" fill="url(#${id})"/><g clip-path="url(#${id}c)">${pt}</g>${lat}
-<path d="M${ex+18} ${60-h*.55}q9 ${h*.6} -1 ${h*1.15}" fill="none" stroke="#101c1e" stroke-width="1.6" opacity=".5"/><path d="M${ex+24} 64q17-3 22 6q-13 8-22-2z" fill="${fi}" opacity=".9"/>
-<path d="M${x0} 61q9 5 ${p.snout?22:13} 4" fill="none" stroke="#101c1e" stroke-width="1.8"/>${p.barb?`<path d="M${x0+9} 67q-1 7 3 10" fill="none" stroke="${bk}" stroke-width="2.4"/>`:''}${p.whisk?`<path d="M22 62q-10 10-6 22M26 66q-3 12 5 20M22 57q-12-6-16-2" fill="none" stroke="${bk}" stroke-width="2.4"/>`:''}
-<circle cx="${ex}" cy="${p.snout?55:60-h*.27}" r="4.6" fill="#f4e7a5"/><circle cx="${ex}" cy="${p.snout?55:60-h*.27}" r="2.6" fill="#0a1214"/>${p.flat?'<circle cx="46" cy="41" r="4.6" fill="#f4e7a5"/><circle cx="46" cy="41" r="2.6" fill="#0a1214"/>':''}</svg>`}
+/* fish photos: fish/<key>.jpg (1000 px wide) and fish/<key>-s.jpg (320 px). To replace one, use the same names, update the credit and raise the cache number in sw.js */
+// [photographer, licence, iNaturalist photo id, height of the 1000 px photo]
+const PH={
+cod:['Anders Halling','by',18516168,385],
+pollack:['celticdeep','by',439719396,498],
+saithe:['Wouter Koch','cc0',4447734,500],
+mackerel:['Ludovic Trochadero','by',434679404,502],
+haddock:['Vsevolod Rudyi','by',318932194,500],
+ling:['Vsevolod Rudyi','by',155653858,500],
+halibut:['Mikael Nyman','by',217992938,500],
+seatrout:['Jon Jorgensen','by',239684545,501],
+trout:['Dean Hester','by',482559991,500],
+perch:['Евгений Маринкин','by',358200680,500],
+pike:['mnauky','by',437872478,500],
+walleye:['Quinn','by',361452255,497],
+bass:['Nick Loveland','cc0',62366780,500],
+sunfish:['Mark Eanes','by',302601382,500],
+crappie:['Quinn','by',377789631,499],
+catfish:['Raven (Vesper) Dandridge','cc0',122873700,500],
+salmon:['MJDapifer','by',164229320,586]
+};
+const photo=(k,big)=>`<img src="fish/${k}${big?'':'-s'}.jpg" width="1000" height="${PH[k][3]}" alt="">`;
+const LIC={by:['CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],cc0:['CC0','https://creativecommons.org/publicdomain/zero/1.0/']};
+const credit=k=>{const[a,l,i]=PH[k];return`<a href="https://www.inaturalist.org/photos/${i}">${esc(a)}</a>, <a href="${LIC[l][1]}">${LIC[l][0]}</a>`};
+// look-alikes: [fish, fish, signs [name, first fish, second fish], note]
+const CMP=[
+['pollack','saithe',[
+[['Side line','Sidolinje'],['Dark, with a clear arch over the breast fin.','Mörk, med en tydlig båge över bröstfenan.'],['Light and almost straight.','Ljus och nästan rak.']],
+[['Mouth','Mun'],['The lower jaw sticks out a lot.','Underkäken sticker ut mycket.'],['The lower jaw sticks out less.','Underkäken sticker ut mindre.']],
+[['Colour','Färg'],['Olive, brown or blue-green back, often with yellowish marks.','Olivgrön, brun eller blågrön rygg, ofta med gulaktiga teckningar.'],['Dark blue-green to black back, silver-grey sides.','Mörkt blågrön till svart rygg, silvergrå sidor.']]]],
+['cod','pollack',[
+[['Chin','Haka'],['One thick barbel.','En kraftig skäggtöm.'],['No barbel.','Ingen skäggtöm.']],
+[['Mouth','Mun'],['The upper jaw is longer.','Överkäken är längre.'],['The lower jaw is longer.','Underkäken är längre.']],
+[['Side line','Sidolinje'],['Light and easy to see.','Ljus och lätt att se.'],['Dark, with a clear arch over the breast fin.','Mörk, med en tydlig båge över bröstfenan.']]],
+['Cod has a minimum size and pollack does not, so check the chin first.','Torsk har minimimått men inte lyrtorsk, så titta på hakan först.']],
+['cod','haddock',[
+[['Black spot','Svart fläck'],['No single large spot.','Ingen enskild stor fläck.'],['One large black spot on each side, below the first back fin.','En stor svart fläck på varje sida, under första ryggfenan.']],
+[['Side line','Sidolinje'],['Light.','Ljus.'],['Dark.','Mörk.']]],
+['Both have a minimum size, but not the same one.','Båda har minimimått, men inte samma.']],
+['seatrout','salmon',[
+[['Tail edge','Stjärtens kant'],['Almost straight.','Nästan rak.'],['Curved inwards.','Inåtböjd.']],
+[['Tail root','Stjärtens fäste'],['Wide.','Brett.'],['Narrow.','Smalt.']],
+[['Black spots','Svarta prickar'],['Round, and several below the side line.','Runda, och flera under sidolinjen.'],['Often X-shaped, and few below the side line.','Ofta x-formade, och få under sidolinjen.']],
+[['Upper jaw','Överkäke'],['Reaches behind the eye.','Når bakom ögat.'],['Usually ends before the back of the pupil.','Slutar oftast före pupillens bakkant.']]],
+['Escaped farmed salmon can look like sea trout, with a straight tail and spots below the side line. Salmon has its own rules, so check them before you keep one.','Rymd odlad lax kan likna havsöring, med rak stjärt och prickar under sidolinjen. Lax har egna regler, så kontrollera dem innan du behåller en.']]];
+const SALMON=['Salmon','Lax','Laks'];
+const howTo=p=>[['bait','b'],['depth','w'],['how','m']].map(([a,b])=>`<dt>${t(T[a])}</dt><dd>${t(p[b])}</dd>`).join('');
+const rigLabel=p=>t(K.find(k=>k.id==p.rig).rig?T.rig:['Show the knot','Visa knuten']);
 
 /* rope drawing: strands of points; crossings get a visible gap under the strand on top */
 function spline(P){const o=[],g=i=>P[Math.max(0,Math.min(P.length-1,i))];for(let i=0;i<P.length-1;i++){const[a,b,c,d]=[g(i-1),g(i),g(i+1),g(i+2)];for(let s=0;s<10;s++){const t=s/10,f=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t**3);o.push([f(0),f(1)])}}o.push(P[P.length-1]);return o}
@@ -496,35 +527,51 @@ else if(d.rs){if(!d.sure){d.sure=1;b.textContent=t(['Tap again to delete','Tryck
 else{const p=all().find(q=>q.k==(d.wx||d.lg));if(!p)return;if(d.lg){S.v='log';draw();form(null,p)}else{gps=[...p.c];gpsName=p.n;S.area='gps';S.live=true;S.sp=null;S.water=p.lake?'lake':'fjord';D=null;msg='load';S.v='guide';apply();draw();$('hNow').scrollIntoView();refresh(true)}}});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 function live(){const r=rank(),cur=r.find(q=>q.k==S.sp)||r[0],p=SP[cur.k],no=S.place!='o',rule=closed(cur.k)||(no&&p.r&&p.r[S.place]),eat=eatAdv(cur.k),w=waterC();
-$('hero').innerHTML=fishSvg(cur.k)+`<h1>${nm(cur.k)}</h1><p class="sub">${sub(cur.k)}${cur.x?'':` · ${cur.s}% ${t(T.match)}`}</p>${rule?`<p class="rule${cur.x?' stop':''}">${t(rule)}</p>`:''}${eat?`<p class="rule stop">${t(eat)}</p>`:''}`;
+$('hero').innerHTML=photo(cur.k,1)+`<h1>${nm(cur.k)}</h1><p class="sub">${sub(cur.k)}${cur.x?'':` · ${cur.s}% ${t(T.match)}`}</p>${rule?`<p class="rule${cur.x?' stop':''}">${t(rule)}</p>`:''}${eat?`<p class="rule stop">${t(eat)}</p>`:''}`;
 $('tLab').textContent=t(S.mode=='air'?T.air:T.wat);const v=S.mode=='air'?S.air:S.wtemp;$('tVal').textContent=v+' °C';const R0=$('temp');R0.min=S.mode=='air'?-15:0;R0.max=32;R0.value=v;R0.setAttribute('aria-valuetext',v+' °C');
 $('tEst').textContent=S.mode=='water'?t(T.meas):S.live&&D&&sea()&&D.sst!=null?'':t(T.est)+w.toFixed(0)+' °C';
-$('pick').innerHTML=r.map(q=>`<button data-sp="${q.k}" id="s-${q.k}" aria-pressed="${q.k==cur.k}">${fishSvg(q.k)}<span><b>${nm(q.k)}</b><small>${sub(q.k)}${eatAdv(q.k)?' · '+t(T.food):''}</small></span><span class="n">${q.x?t(T.prot):q.s+'%'}</span></button>`).join('');
-const dl=[['bait','b'],['depth','w'],['how','m']].map(([a,b])=>`<dt>${t(T[a])}</dt><dd>${t(p[b])}</dd>`).join('');
-$('how').innerHTML=cur.x?`<h2>${nm(cur.k)}</h2><p>${t(rule)}</p>`:`<h2>${t(T.catch)}${nm(cur.k).toLowerCase()}</h2><dl>${dl}</dl>${p.w0&&no?`<p style="margin-bottom:16px">${t(east)}</p>`:''}<button class="btn" id="goRig" data-rig="${p.rig}">${t(K.find(k=>k.id==p.rig).rig?T.rig:['Show the knot','Visa knuten'])}</button>`;
+$('pick').innerHTML=r.map(q=>`<button data-sp="${q.k}" id="s-${q.k}" aria-pressed="${q.k==cur.k}">${photo(q.k)}<span><b>${nm(q.k)}</b><small>${sub(q.k)}${eatAdv(q.k)?' · '+t(T.food):''}</small></span><span class="n">${q.x?t(T.prot):q.s+'%'}</span></button>`).join('');
+$('how').innerHTML=cur.x?`<h2>${nm(cur.k)}</h2><p>${t(rule)}</p>`:`<h2>${t(T.catch)}${nm(cur.k).toLowerCase()}</h2><dl>${howTo(p)}</dl>${p.w0&&no?`<p style="margin-bottom:16px">${t(east)}</p>`:''}<button class="btn" id="goRig" data-rig="${p.rig}">${rigLabel(p)}</button>`;
 $('tips').innerHTML=[S.sky,S.baro,S.live&&D&&sea()&&D.cur!=null&&(D.cur>=.1?'flow':'slack'),w<7&&'cold',no&&sea()&&'liver',no&&'live',no&&!sea()&&'card'].filter(Boolean).map(k=>`<li>${t(TIP[k])}</li>`).join('')}
-function fishList(){const q=$('qf').value.trim().toLowerCase(),row=([k,p])=>`<div class="fish">${fishSvg(k)}<div><h3>${nm(k)}</h3><p>${p.n[0]} · ${p.n[1]}<br><i class="soft">${p.la}</i></p></div>${p.un?`<p class="r soft">${t(T.noname)+t(p.un)}</p>`:''}${p.r?`<p class="r">${p.r.s===p.r.n?t(p.r.s):`<b>${S.L?'Söder om':'South of'} 62°N:</b> ${t(p.r.s)}<br><b>${S.L?'Norr om':'North of'} 62°N:</b> ${t(p.r.n)}`}</p>`:''}</div>`;
+let fk=null,fy=0;
+const cn=k=>k=='salmon'?SALMON[2]:nm(k),cs=k=>k=='salmon'?SALMON[S.L]:sub(k);
+const ruleText=p=>p.r.s===p.r.n?t(p.r.s):`<b>${S.L?'Söder om':'South of'} 62°N:</b> ${t(p.r.s)}<br><b>${S.L?'Norr om':'North of'} 62°N:</b> ${t(p.r.n)}`;
+const cmpTable=([a,b,L,note])=>`<table class="cmp"><thead><tr>${[a,b].map(k=>`<th scope="col">${photo(k,1)}${cn(k)}${cn(k)==cs(k)?'':`<br><small class="soft" style="font:400 15px Barlow,system-ui">${cs(k)}</small>`}</th>`).join('')}</tr></thead><tbody>${L.map(([h,x,y])=>`<tr><th colspan="2" scope="rowgroup">${t(h)}</th></tr><tr><td>${t(x)}</td><td>${t(y)}</td></tr>`).join('')}</tbody></table>${note?`<p style="margin-bottom:12px">${t(note)}</p>`:''}`;
+const unsure=()=>`<p class="soft" style="margin-bottom:20px">${t(['Look at more than one sign. If you are not sure, follow the stricter rule or release the fish.','Titta på mer än ett kännetecken. Är du osäker, följ den strängare regeln eller släpp tillbaka fisken.'])} ${S.L?'Källor':'Sources'}: <a href="https://snl.no/lyr">SNL</a>, <a href="https://fiskeatlas.ku.dk/">Fiskeatlas</a>, <a href="https://lakseelver.no/">Norske Lakseelver</a>.</p>`;
+function openFish(k){fy=scrollY;fk=k;try{history.pushState({fk:k},'')}catch(e){}fishDraw();scrollTo(0,0)}
+function closeFish(){if(!fk)return;fk=null;if(S.v!='fish')return;fishDraw();scrollTo(0,fy)}
+addEventListener('popstate',closeFish);
+function fishDraw(){const on=!!fk;$('fd').hidden=!on;$('fa').hidden=on;on?fishPage(fk):fishList()}
+function fishPage(k){const p=SP[k],no=S.place!='o',x=!!p.ban&&S.place=='s'||!!closed(k),shut=closed(k),eat=[...new Set(Object.values(AREA).map(a=>a.eat[k]).filter(Boolean))],pairs=CMP.filter(c=>c[0]==k||c[1]==k);
+$('fd').innerHTML=`<button class="btn alt" id="fback">← ${t(['All fish','Alla fiskar'])}</button><img class="big" src="fish/${k}.jpg" width="1000" height="${PH[k][3]}" alt="${esc(nm(k))}"><p class="cr">${t(['Photo','Foto'])}: ${credit(k)}</p><h2>${nm(k)}</h2><p>${p.n[0]} · ${p.n[1]}<br><i class="soft">${p.la}</i></p>${p.un?`<p class="soft" style="margin-top:8px">${t(T.noname)+t(p.un)}</p>`:''}
+${p.r?`<h3>${t(['Size rule','Mått'])}</h3><p>${ruleText(p)}</p>`:''}${shut?`<p class="warn bad">${t(shut)}</p>`:''}${eat.map(e=>`<p class="warn mid">${t(e)}</p>`).join('')}${p.w0&&no?`<p style="margin-top:12px">${t(east)}</p>`:''}
+${x?'':`<h3>${t(T.catch)}${nm(k).toLowerCase()}</h3><dl>${howTo(p)}</dl><button class="btn" data-rig="${p.rig}">${rigLabel(p)}</button>`}${pairs.length?`<h3>${t(['Easy to mix up','Lätta att förväxla'])}</h3>${pairs.map(cmpTable).join('')}${unsure()}`:''}`}
+function fishList(){const q=$('qf').value.trim().toLowerCase(),row=([k,p])=>`<button class="fish" data-fk="${k}">${photo(k)}<span><b class="nm">${nm(k)}</b>${p.n[0]} · ${p.n[1]}<br><i class="soft">${p.la}</i></span>${p.r?`<span class="r">${ruleText(p)}</span>`:''}<span class="r go">${t(['Bait, depth and more','Bete, djup och mer'])} ›</span></button>`;
+$('hCmp').textContent=t(['Tell similar fish apart','Skilj på liknande fiskar']);$('pCmp').textContent=CMP.map(c=>cn(c[0])+' / '+cn(c[1]).toLowerCase()).join(', ');$('cmpl').innerHTML=CMP.map(cmpTable).join('')+unsure();
+$('hCred').textContent=t(['Photo credits','Fotografer']);$('credl').innerHTML=`<ul class="credits">${Object.keys(PH).map(k=>`<li>${cn(k)}: ${credit(k)}</li>`).join('')}</ul><p class="soft" style="margin-bottom:18px">${t(['Photos from iNaturalist. Most are cropped, all are made smaller, and the sea trout and salmon photos are also rotated.','Foton från iNaturalist. De flesta är beskurna, alla är förminskade, och bilderna på havsöring och lax är även roterade.'])}</p>`;
 const all=Object.entries(SP).filter(([,p])=>(p.n.join(' ')+' '+p.la).toLowerCase().includes(q)),g=(u,h)=>{const a=all.filter(([,p])=>!!p.us==u);return a.length?`<h3 class="grp">${t(h)}</h3>${a.map(row).join('')}`:''};
 $('fl').innerHTML=all.length?g(false,T.inNo)+g(true,T.outNo):`<p style="padding:20px 0">${t(T.none)}</p>`}
 function knots(){const cats={all:['All','Alla'],knot:['Knots','Knutar'],rig:['Rigs','Riggar'],saved:T.saved};if(!cats[S.cat])S.cat='all';$('kcat').innerHTML=Object.entries(cats).map(([k,l])=>`<button data-cat="${k}" id="k-${k}" aria-pressed="${S.cat==k}">${t(l)}</button>`).join('');
 const L=K.filter(k=>S.cat=='all'||(S.cat=='saved'?S.saved.includes(k.id):S.cat==(k.rig?'rig':'knot')));
 $('kl').innerHTML=L.map(k=>`<details class="k" id="d-${k.id}" ${S.open.includes(k.id)?'open':''}><summary><div><h3>${t(k.n)}</h3><p>${t(k.f)}</p></div></summary><div class="bd"></div></details>`).join('')||`<p class="soft">${S.L?'Inget sparat än.':'Nothing saved yet.'}</p>`;
-document.querySelectorAll('.k').forEach(d=>{const k=K.find(q=>'d-'+q.id==d.id),fill=()=>{if(d.open&&!d.dataset.f){d.dataset.f=1;const g=k.rig?null:DRAW[k.id]();d.querySelector('.bd').innerHTML=(k.rig?rigSvg(k.id):'')+`<ol>${k.s.map((s,i)=>`<li>${g?g[i]:''}<b>${i+1}.</b> ${t(s)}</li>`).join('')}</ol><div class="act"><button class="btn" data-save="${k.id}">${t(S.saved.includes(k.id)?T.saved:T.save)}</button><button class="btn alt" data-copy="${k.id}">${t(T.copy)}</button></div>`}};
+document.querySelectorAll('#kl .k').forEach(d=>{const k=K.find(q=>'d-'+q.id==d.id),fill=()=>{if(d.open&&!d.dataset.f){d.dataset.f=1;const g=k.rig?null:DRAW[k.id]();d.querySelector('.bd').innerHTML=(k.rig?rigSvg(k.id):'')+`<ol>${k.s.map((s,i)=>`<li>${g?g[i]:''}<b>${i+1}.</b> ${t(s)}</li>`).join('')}</ol><div class="act"><button class="btn" data-save="${k.id}">${t(S.saved.includes(k.id)?T.saved:T.save)}</button><button class="btn alt" data-copy="${k.id}">${t(T.copy)}</button></div>`}};
 fill();d.addEventListener('toggle',()=>{fill();S.open=S.open.filter(x=>x!=k.id);if(d.open)S.open.push(k.id);keep()})})}
 function draw(){document.documentElement.lang=S.L?'sv':'en';$('ttl').textContent=t(T.ttl);[0,1].forEach(i=>$('l'+i).setAttribute('aria-pressed',S.L==i));
 for(const v of['guide','spots','log','fish','knots']){$(v).hidden=S.v!=v;$('n-'+v).textContent=t({knots:T.nk,fish:T.nf,log:T.nl}[v]||T[v]);S.v==v?$('n-'+v).setAttribute('aria-current','page'):$('n-'+v).removeAttribute('aria-current')}
 $('hCond').textContent=t(T.cond);$('hBest').textContent=t(T.best);$('hTips').textContent=t(T.tips);$('hFish').textContent=t(T.fish);$('pFish').textContent=t(T.pf);$('hKn').textContent=t(T.knots);$('pKn').textContent=t(T.pk);$('qf').placeholder=t(T.find);$('qf').setAttribute('aria-label',t(T.find));
 $('src').innerHTML=(S.L?'Måtten för havet kontrollerades 25 december 2026 mot ':'Sea size limits were checked on 25 December 2026 against ')+`<a href="https://www.fiskeridir.no/fritidsfiske/minstemaal" style="color:var(--hotink)">Fiskeridirektoratet</a>`+(S.L?' och andra källor. Regler ändras, och Oslofjorden har strängare regler. Kontrollera före fiske.':' and other sources. Rules change, and the Oslofjord is stricter. Check before you fish.');
-if(S.v=='guide'){conds();nowDraw();live()}logText();if(S.v=='log')logDraw();if(S.v=='spots')spotDraw();banner();if(S.v=='fish')fishList();if(S.v=='knots')knots();keep()}
+if(S.v=='guide'){conds();nowDraw();live()}logText();if(S.v=='log')logDraw();if(S.v=='spots')spotDraw();banner();if(S.v=='fish')fishDraw();if(S.v=='knots')knots();keep()}
 let tm;const say=m=>{$('say').textContent=m;$('say').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('say').hidden=true,1800)};
 async function copy(x){try{await navigator.clipboard.writeText(x);return true}catch(e){const a=document.createElement('textarea');a.value=x;a.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';document.body.append(a);a.select();a.setSelectionRange(0,x.length);let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(b.id=='l0'||b.id=='l1'){S.L=+b.id[1];draw()}
-else if(b.id.startsWith('n-')){S.v=b.id.slice(2);draw();scrollTo(0,0)}
+else if(b.id.startsWith('n-')){fk=null;S.v=b.id.slice(2);draw();scrollTo(0,0)}
 else if(d.f){S[d.f]=d.v;if(d.f=='season')S.air={winter:3,spring:9,summer:17,autumn:10}[d.v];if(d.f=='water'||d.f=='place')S.sp=null;if(/season|sky|baro|place/.test(d.f))S.live=false;document.querySelectorAll(`[data-f=${d.f}]`).forEach(x=>x.setAttribute('aria-pressed',x==b));nowDraw();live();keep()}
 else if(d.area){S.sp=null;S.live=true;d.area=='gps'?locate():pickArea(d.area)}
 else if(b.id=='ref'){S.live=true;S.area=='gps'&&!gps?locate():refresh(true)}
 else if(d.sp){S.sp=d.sp;live();keep();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+else if(d.fk)openFish(d.fk);
+else if(b.id=='fback')history.state?.fk?history.back():closeFish();
 else if(d.rig){S.v='knots';S.cat='all';S.open=[d.rig];draw();$('d-'+d.rig).scrollIntoView()}
 else if(d.cat){S.cat=d.cat;knots();keep()}
 else if(d.save){const i=S.saved.indexOf(d.save);i<0?S.saved.push(d.save):S.saved.splice(i,1);b.textContent=t(i<0?T.saved:T.save);keep()}
