@@ -1,5 +1,5 @@
 // keeps the app usable without signal: newest version when online, saved copy when not
-const C='fiskeguide-2',FISH='cod pollack saithe mackerel haddock ling halibut seatrout trout perch pike walleye bass sunfish crappie catfish salmon'.split(' ');
+const C='fiskeguide-3',FISH='cod pollack saithe mackerel haddock ling tusk halibut seatrout trout perch pike walleye bass sunfish crappie catfish salmon'.split(' ');
 const SHELL=['./','index.html','icon.png','manifest.webmanifest',...FISH.flatMap(f=>[`fish/${f}.jpg`,`fish/${f}-s.jpg`])];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('fiskeguide-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
